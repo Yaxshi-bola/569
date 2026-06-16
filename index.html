@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="uz" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedagogik Dasturiy Vositalar — Virtual Laboratoriya & AI Tutor</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 50%, #cbd5e1 100%);
+        }
+        .dark body {
+            background: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #030712 100%);
+        }
+        /* Custom scrollbar matching premium iOS/HyperOS metallic style */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 20px;
+        }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(71, 85, 105, 0.5);
+        }
+        
+        /* Premium Watermark */
+        .watermark-bg {
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='250' viewBox='0 0 250 250'><text fill='rgba(100, 116, 139, 0.015)' font-size='10' font-family='sans-serif' x='20' y='120' transform='rotate(-30 20 120)'>@yomonboIa | @yovvoyiroq</text></svg>");
+        }
+        .dark .watermark-bg {
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='250' viewBox='0 0 250 250'><text fill='rgba(255, 255, 255, 0.01)' font-size='10' font-family='sans-serif' x='20' y='120' transform='rotate(-30 20 120)'>@yomonboIa | @yovvoyiroq</text></svg>");
+        }
+
+        /* Glassmorphism Styles (Frosted High-Transparency iOS 26 / HyperOS 3 style) */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 40px -10px rgba(15, 23, 42, 0.04);
+        }
+        .dark .glass-panel {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.4);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        /* Shining Glass Effect Keyframes */
+        @keyframes sweep {
+            0% { left: -150%; }
+            50% { left: 150%; }
+            100% { left: 150%; }
+        }
+        .shining-glass {
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.04);
+        }
+        .dark .shining-glass {
+            background: rgba(15, 23, 42, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.3);
+        }
+        .shining-glass::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.75) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: skewX(-25deg);
+            animation: sweep 3.5s infinite ease-in-out;
+        }
+
+        @keyframes scaleUp {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-scale-up {
+            animation: scaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-full flex flex-col watermark-bg transition-colors duration-500 overflow-x-hidden text-slate-800">
+
+    <!-- TOP HEADER NAVIGATION -->
+    <header class="sticky top-0 z-40 bg-white/40 dark:bg-slate-950/30 backdrop-blur-md border-b border-white/50 dark:border-slate-900/40 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            
+            <!-- Logo & Brand Name -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white/75 dark:bg-slate-900/50 rounded-2xl flex items-center justify-center border border-white/60 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-sm">
+                    <i class="fa-solid fa-graduation-cap text-lg text-indigo-500 animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-xs sm:text-sm md:text-base font-black tracking-tight text-slate-800 dark:text-white leading-tight">Pedagogik Dasturiy Vositalar</h1>
+                    <p class="text-[9px] sm:text-[10px] font-bold text-slate-500 dark:text-slate-400">Virtual Laboratoriya & AI Threat Simulator</p>
+                </div>
+            </div>
+
+            <!-- Premium Navigation Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Glowing Telegram Channel Link button with Shining Glass Effect -->
+                <a href="https://t.me/yovvoyiroq" target="_blank" class="shining-glass inline-flex items-center gap-1.5 px-3 py-2 text-slate-800 dark:text-white rounded-2xl text-[10px] sm:text-xs font-extrabold transition-all duration-200 active:scale-95">
+                    <i class="fa-brands fa-telegram text-sm text-sky-500"></i>
+                    <span>Kanal: <span class="text-indigo-600 dark:text-indigo-400">@yovvoyiroq</span></span>
+                </a>
+
+                <!-- Theme Toggle -->
+                <button id="themeToggleBtn" onclick="toggleTheme()" class="w-9 h-9 flex items-center justify-center bg-white/50 dark:bg-slate-900/40 border border-white/40 dark:border-slate-800/40 hover:bg-white/70 dark:hover:bg-slate-800/60 rounded-2xl text-slate-600 dark:text-slate-300 transition-all duration-200 active:scale-90">
+                    <i id="themeIcon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- FLOATING CORNER CONTACT BADGE -->
+    <div class="fixed bottom-4 right-4 z-50 opacity-80 hover:opacity-100 transition-all duration-200">
+        <a href="https://t.me/yomonboIa" target="_blank" class="glass-panel px-4 py-2.5 rounded-full text-[11px] font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-2 shadow-lg border border-white/45 hover:scale-105 transition-all">
+            <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+            <span>Aloqa: @yomonboIa</span>
+        </a>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6 relative">
+
+        <!-- LEFT SIDEBAR -->
+        <section class="w-full lg:w-80 flex flex-col gap-5 shrink-0">
+            
+            <!-- PROGRESS & STATISTICS -->
+            <div class="glass-panel rounded-3xl p-5 transition-all duration-300">
+                <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3.5 flex items-center justify-between">
+                    <span>O'zlashtirish tahlili</span>
+                    <i class="fa-solid fa-chart-line text-slate-400"></i>
+                </h2>
+                
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="bg-emerald-500/5 dark:bg-emerald-500/10 p-3 rounded-2xl border border-emerald-500/10 dark:border-emerald-500/20 text-center">
+                        <p class="text-[9px] text-emerald-600 dark:text-emerald-400 font-extrabold uppercase">To'g'ri</p>
+                        <p id="correctCountText" class="text-xl font-black text-emerald-600 dark:text-emerald-400">0</p>
+                    </div>
+                    <div class="bg-rose-500/5 dark:bg-rose-500/10 p-3 rounded-2xl border border-rose-500/10 dark:border-rose-500/20 text-center">
+                        <p class="text-[9px] text-rose-600 dark:text-rose-400 font-extrabold uppercase">Xato</p>
+                        <p id="wrongCountText" class="text-xl font-black text-rose-600 dark:text-rose-400">0</p>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div>
+                    <div class="flex justify-between text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1.5">
+                        <span>O'zlashtirilgan foiz:</span>
+                        <span id="progressBarPercentage" class="font-black text-indigo-600 dark:text-indigo-400">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden border border-white/40">
+                        <div id="progressBarFill" class="h-full bg-slate-700 dark:bg-slate-200 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-bold mt-2.5">
+                        <span id="answeredRatioText">Bajarildi: 0 / 100</span>
+                        <span id="bookmarkCountText">Tanlanganlar: 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTROLS & CONFIGURATION -->
+            <div class="glass-panel rounded-3xl p-5 transition-all duration-300 flex flex-col gap-4">
+                <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                    <span>Sozlamalar</span>
+                    <i class="fa-solid fa-sliders text-slate-400"></i>
+                </h2>
+
+                <!-- Mode Switcher -->
+                <div class="flex bg-slate-200/50 dark:bg-slate-900/50 p-1 rounded-2xl border border-white/20 dark:border-slate-850">
+                    <button id="modeStudyBtn" onclick="changeQuizMode('study')" class="flex-1 py-2 text-xs font-black rounded-xl transition-all duration-300 bg-white dark:bg-slate-800 text-slate-800 dark:text-white shadow-[0_2px_8px_rgba(0,0,0,0.05)]">
+                        O'rganish
+                    </button>
+                    <button id="modeExamBtn" onclick="changeQuizMode('exam')" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all duration-300 text-slate-500 dark:text-slate-400">
+                        Imtihon
+                    </button>
+                </div>
+
+                <!-- Exam Timer -->
+                <div id="examTimerContainer" class="hidden">
+                    <div class="bg-rose-500/10 dark:bg-rose-500/15 border border-rose-500/20 rounded-2xl p-3 flex items-center justify-between text-rose-700 dark:text-rose-400">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-hourglass-half animate-spin text-xs"></i>
+                            <span class="text-xs font-black uppercase">Qolgan vaqt:</span>
+                        </div>
+                        <span id="examTimerText" class="font-mono text-sm font-black">60:00</span>
+                    </div>
+                </div>
+
+                <!-- Category Filter -->
+                <div>
+                    <label class="block text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Mavzular filtri:</label>
+                    <select id="categoryFilter" onchange="filterQuestions()" class="w-full bg-white/50 dark:bg-slate-900/40 border border-white/35 dark:border-slate-800/40 rounded-xl p-2.5 text-xs font-extrabold focus:outline-none focus:ring-1 focus:ring-indigo-400 text-slate-700 dark:text-slate-300">
+                        <option value="all">Barcha mavzular (100 ta savol)</option>
+                        <option value="intro">Fanning maqsadi va vazifalari</option>
+                        <option value="multimedia">Multimedia va darsliklar</option>
+                        <option value="didactic">Didaktik va ergonomik talablar</option>
+                        <option value="html">HTML, Camtasia va stsenariy</option>
+                        <option value="moodle">LMS, Moodle va testlar</option>
+                        <option value="bookmarked">Saqlangan qiyin savollar (★)</option>
+                    </select>
+                </div>
+
+                <!-- Search Input -->
+                <div>
+                    <label class="block text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Savollardan izlash:</label>
+                    <div class="relative">
+                        <input id="searchInput" oninput="filterQuestions()" type="text" placeholder="Kalit so'zni yozing..." class="w-full bg-white/50 dark:bg-slate-900/40 border border-white/35 dark:border-slate-800/40 rounded-xl pl-9 pr-4 py-2.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-400 text-slate-700 dark:text-slate-300">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-[11px] text-slate-400"></i>
+                    </div>
+                </div>
+
+                <!-- Reset and Shuffle Controls -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="shuffleCurrentQuestions()" class="p-2.5 bg-white/40 hover:bg-white/70 dark:bg-slate-900/30 dark:hover:bg-slate-800/40 border border-white/30 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-shuffle text-[10px]"></i>
+                        Aralashtirish
+                    </button>
+                    <button onclick="resetQuizState()" class="p-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 font-extrabold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-arrow-rotate-left text-[10px]"></i>
+                        Tozalash
+                    </button>
+                </div>
+            </div>
+
+            <!-- QUESTIONS NAVIGATION MAP -->
+            <div class="glass-panel rounded-3xl p-5 transition-all duration-300 flex flex-col flex-1 min-h-[220px] lg:max-h-[350px]">
+                <h2 class="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3 flex items-center justify-between">
+                    <span>Savollar xaritasi</span>
+                    <span id="filteredCountBadge" class="text-[10px] bg-slate-200 dark:bg-slate-800 px-2.5 py-0.5 rounded-full font-black text-slate-600 dark:text-slate-300">100/100</span>
+                </h2>
+                
+                <div id="questionsMapContainer" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-1.5 overflow-y-auto flex-1 pr-1 custom-scrollbar">
+                    <!-- Dynamic indicators injected here -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RIGHT WORKPLACE -->
+        <section class="flex-1 flex flex-col lg:flex-row gap-5">
+            
+            <!-- LEFT COLUMN: ACTIVE TEST COMPONENT -->
+            <div class="flex-1 flex flex-col gap-5 min-w-0">
+                <!-- CURRENT QUESTION CONTAINER -->
+                <div class="glass-panel rounded-[32px] p-6 sm:p-8 transition-all duration-300 flex flex-col gap-6 relative overflow-hidden">
+                    <div class="absolute inset-0 watermark-bg opacity-[0.05] pointer-events-none"></div>
+
+                    <!-- Question Header -->
+                    <div class="flex items-center justify-between gap-3 z-10">
+                        <div class="flex items-center gap-2">
+                            <span id="questionIndexBadge" class="px-3.5 py-1 bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 text-xs font-black rounded-full">SAVOL 1</span>
+                            <span id="questionSourceBadge" class="px-3.5 py-1 bg-white/50 dark:bg-slate-900/40 text-slate-600 dark:text-slate-400 text-[10px] font-bold rounded-full max-w-[150px] sm:max-w-[300px] truncate border border-white/20">Mavzu</span>
+                        </div>
+                        <button id="bookmarkBtn" onclick="toggleBookmarkActiveQuestion()" class="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-white/50 dark:hover:bg-slate-800/40 text-slate-400 dark:text-slate-500 transition-all active:scale-90">
+                            <i class="fa-solid fa-star text-base"></i>
+                        </button>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="z-10">
+                        <h3 id="questionTextDisplay" class="text-sm sm:text-base font-extrabold text-slate-850 dark:text-white leading-relaxed bg-white/35 dark:bg-slate-900/20 p-4 rounded-2xl border border-white/35 dark:border-slate-800/50">
+                            ...
+                        </h3>
+                    </div>
+
+                    <!-- Options List Container -->
+                    <div id="optionsListContainer" class="flex flex-col gap-3 z-10">
+                        <!-- Dynamic shuffled options will be loaded here -->
+                    </div>
+
+                    <!-- Navigation Controls -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/25 dark:border-slate-850 pt-5 mt-4 z-10">
+                        <div class="flex gap-2 w-full sm:w-auto">
+                            <button id="prevBtn" onclick="navigateToQuestion(-1)" class="flex-1 sm:flex-initial px-5 py-3 border border-white/30 dark:border-slate-800 rounded-xl hover:bg-white/40 dark:hover:bg-slate-800/30 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all text-slate-700 dark:text-slate-300">
+                                <i class="fa-solid fa-arrow-left"></i> Oldingisi
+                            </button>
+                            <button id="nextBtn" onclick="navigateToQuestion(1)" class="flex-1 sm:flex-initial px-5 py-3 bg-white/60 dark:bg-slate-800/40 hover:bg-white/80 dark:hover:bg-slate-850/55 border border-white/45 dark:border-slate-800 text-slate-850 dark:text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all">
+                                Keyingisi <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+
+                        <!-- Finish Exam Action -->
+                        <div class="w-full sm:w-auto flex justify-end">
+                            <button id="examSubmitBtn" onclick="finishExamPrompt()" class="hidden w-full sm:w-auto px-6 py-3 bg-indigo-500 hover:bg-indigo-600 text-white font-black text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-md hover:shadow-lg transition-all">
+                                <i class="fa-solid fa-square-check"></i> Imtihonni topshirish
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- EXPLANATION VIEW CARD (Study Mode Only) -->
+                <div id="explanationCard" class="bg-white/30 dark:bg-slate-900/10 border border-white/40 dark:border-slate-800/40 rounded-[32px] p-6 sm:p-8 shadow-sm transition-all duration-300 flex flex-col gap-3">
+                    <div class="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                        <i class="fa-solid fa-circle-info text-base text-indigo-500 dark:text-indigo-400"></i>
+                        <h4 class="text-xs font-black uppercase tracking-wider">Metodik tahlil va yechim</h4>
+                    </div>
+                    <div class="bg-white/40 dark:bg-slate-900/40 rounded-2xl p-4 border border-white/40 dark:border-slate-800/50">
+                        <p id="explanationTextDisplay" class="text-xs sm:text-sm font-semibold italic text-slate-700 dark:text-slate-300 leading-relaxed">
+                            ...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: INTEGRATED INTERACTIVE COMPANION & SCRATCHPAD -->
+            <div class="w-full lg:w-96 flex flex-col gap-5 shrink-0">
+                
+                <!-- "ZIYO-BOT" AI COMPANION -->
+                <div class="glass-panel rounded-[32px] p-5 flex flex-col items-center gap-4 text-center">
+                    <div class="flex items-center justify-between w-full border-b border-white/20 pb-2">
+                        <span class="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">AI Pedagogik Maslahatchi</span>
+                        <span class="text-[9px] px-2 py-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-full font-bold">Faol</span>
+                    </div>
+                    
+                    <!-- SVG Animated Robot Avatar -->
+                    <div class="w-20 h-20 relative">
+                        <svg class="w-full h-full animate-pulse" viewBox="0 0 100 100">
+                            <!-- Robot Body -->
+                            <rect x="25" y="40" width="50" height="40" rx="10" fill="#6366f1" opacity="0.8"/>
+                            <!-- Robot Head -->
+                            <rect x="30" y="15" width="40" height="30" rx="15" fill="#4f46e5"/>
+                            <!-- Neck -->
+                            <rect x="45" y="38" width="10" height="8" fill="#312e81"/>
+                            <!-- Eyes -->
+                            <circle id="botEyeL" cx="42" cy="28" r="4" fill="#a5f3fc"/>
+                            <circle id="botEyeR" cx="58" cy="28" r="4" fill="#a5f3fc"/>
+                            <!-- Antenna -->
+                            <line x1="50" y1="15" x2="50" y2="5" stroke="#4f46e5" stroke-width="3"/>
+                            <circle id="botAntennaLight" cx="50" cy="5" r="3.5" fill="#f43f5e"/>
+                            <!-- Mouth -->
+                            <path id="botMouth" d="M 40 38 Q 50 38 60 38" stroke="#a5f3fc" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-black text-slate-800 dark:text-white">Ziyo-Bot v3.0</h4>
+                        <p id="aiTutorSpeech" class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold italic mt-1.5 leading-normal">
+                            Assalomu alaykum! Pedagogik dasturiy vositalarni yaratish bo'yicha interaktiv darsimizni boshlaymiz!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- REAL-TIME DIAGNOSTIC CONSOLE -->
+                <div class="glass-panel rounded-[32px] p-5 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between border-b border-white/20 pb-2">
+                        <span class="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">Tizim Konsoli (System Log)</span>
+                        <i class="fa-solid fa-terminal text-[10px] text-indigo-500"></i>
+                    </div>
+                    <div id="diagnosticTerminal" class="h-24 overflow-y-auto bg-slate-900/90 dark:bg-slate-950/80 p-3 rounded-2xl font-mono text-[9px] text-emerald-400 border border-slate-800 flex flex-col gap-1 custom-scrollbar">
+                        <!-- Diagnostic console logs will print here -->
+                    </div>
+                </div>
+
+                <!-- GEOMETRICAL SCRATCHPAD -->
+                <div class="glass-panel rounded-[32px] p-5 flex flex-col gap-3 flex-1">
+                    <div class="flex items-center justify-between border-b border-white/20 pb-2">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-pen-nib text-indigo-500"></i>
+                            <span class="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">Pedagogik Qoralamalar</span>
+                        </div>
+                        <button onclick="clearScratchpad()" class="text-[9px] px-2 py-1 bg-rose-500/10 text-rose-500 rounded-lg hover:bg-rose-500/20 font-bold transition-all">
+                            Tozalash
+                        </button>
+                    </div>
+
+                    <!-- Canvas Board -->
+                    <div class="relative flex-1 min-h-[140px] bg-white/40 dark:bg-slate-900/30 border border-slate-300/30 dark:border-slate-800/40 rounded-2xl overflow-hidden cursor-crosshair">
+                        <canvas id="scratchpadCanvas" class="absolute inset-0 w-full h-full"></canvas>
+                        <div id="scratchpadHint" class="absolute inset-0 flex items-center justify-center pointer-events-none text-slate-400 text-[10px] font-semibold text-center p-4">
+                            Stsenariy rejalari, mantiqiy model yoki izohlarni yozish uchun bu doskadan foydalaning...
+                        </div>
+                    </div>
+
+                    <!-- Brush Configuration -->
+                    <div class="flex items-center justify-between gap-3 text-[10px] font-bold text-slate-500">
+                        <div class="flex items-center gap-2">
+                            <span>Rangi:</span>
+                            <div class="flex gap-1">
+                                <button onclick="setScratchpadColor('#6366f1')" class="w-4 h-4 rounded-full bg-indigo-500 border border-white/30"></button>
+                                <button onclick="setScratchpadColor('#10b981')" class="w-4 h-4 rounded-full bg-emerald-500 border border-white/30"></button>
+                                <button onclick="setScratchpadColor('#ef4444')" class="w-4 h-4 rounded-full bg-rose-500 border border-white/30"></button>
+                                <button id="eraseColorBtn" onclick="setScratchpadColor('eraser')" class="w-4 h-4 rounded flex items-center justify-center bg-slate-200 border border-white/30"><i class="fa-solid fa-eraser text-[8px] text-slate-600"></i></button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <span>Qalinlik:</span>
+                            <input type="range" id="brushSizeSlider" min="1" max="10" value="3" class="w-16 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- RESULT MODAL -->
+    <div id="examResultModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel border border-white/40 dark:border-slate-800 rounded-[32px] max-w-lg w-full overflow-hidden shadow-2xl animate-scale-up">
+            
+            <div class="p-6 sm:p-8 flex flex-col items-center text-center border-b border-white/20 dark:border-slate-850">
+                <div class="w-16 h-16 bg-white/20 dark:bg-slate-900/40 text-slate-850 dark:text-white border border-white/30 dark:border-slate-800 rounded-full flex items-center justify-center text-2xl mb-4">
+                    <i class="fa-solid fa-graduation-cap animate-bounce text-indigo-500 dark:text-indigo-400"></i>
+                </div>
+                <h3 class="text-xl font-black text-slate-900 dark:text-white">Imtihon Yakunlandi!</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-bold">Pedagogik dasturiy vositalar fanidan test tahlili.</p>
+
+                <!-- Numerical Statistics -->
+                <div class="my-6 grid grid-cols-3 gap-3 w-full">
+                    <div class="bg-white/40 dark:bg-slate-900/30 p-3.5 rounded-2xl text-center border border-white/20 dark:border-slate-800">
+                        <p class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase">Yechildi</p>
+                        <p id="modalTotalAnswered" class="text-sm font-black text-slate-800 dark:text-white">0</p>
+                    </div>
+                    <div class="bg-emerald-500/10 p-3.5 rounded-2xl text-center border border-emerald-500/20">
+                        <p class="text-[9px] font-black text-emerald-500 uppercase">To'g'ri</p>
+                        <p id="modalCorrect" class="text-sm font-black text-emerald-600 dark:text-emerald-400">0</p>
+                    </div>
+                    <div class="bg-rose-500/10 p-3.5 rounded-2xl text-center border border-rose-500/20">
+                        <p class="text-[9px] font-black text-rose-500 uppercase">Noto'g'ri</p>
+                        <p id="modalIncorrect" class="text-sm font-black text-rose-600 dark:text-rose-400">0</p>
+                    </div>
+                </div>
+
+                <!-- Horizontal Percent Bar -->
+                <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-3 mb-2 overflow-hidden border border-white/20">
+                    <div id="modalPercentBar" class="h-full bg-slate-800 dark:bg-slate-200 rounded-full" style="width: 0%"></div>
+                </div>
+                <p id="modalPercentText" class="text-xs font-black text-slate-800 dark:text-white">Ko'rsatkich: 0%</p>
+                <p id="modalGradeText" class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-3 px-2 leading-relaxed"></p>
+            </div>
+
+            <div class="p-4 bg-white/20 dark:bg-slate-950/40 flex flex-col gap-2">
+                <button onclick="reviewExamAnswers()" class="w-full py-3 bg-slate-900 hover:bg-black dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-extrabold text-xs rounded-2xl transition-all shadow-sm">
+                    Xatolarni tahlil qilish (O'rganish rejimida)
+                </button>
+                <button onclick="closeModalAndReset()" class="w-full py-3 bg-white/40 hover:bg-white/60 dark:bg-slate-900/40 dark:hover:bg-slate-800/40 text-slate-800 dark:text-slate-300 border border-white/20 dark:border-slate-800 font-bold text-[10px] rounded-2xl transition-all">
+                    Qayta boshlash
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CORE JAVASCRIPT DATABASE (Math and Geometry 100 items) -->
+    <script>
+        const rawQuestionsData = [
+            {
+                id: 1,
+                q: "Pedagogik dasturiy vositalar (PDV) fanining asosiy maqsadi nima?",
+                answer: "Talabalarga ta'lim jarayonini raqamlashtirish, darslarni AKT va pedagogik dasturlar yordamida loyihalashni o'rgatish",
+                options: [
+                    "Talabalarga ta'lim jarayonini raqamlashtirish, darslarni AKT va pedagogik dasturlar yordamida loyihalashni o'rgatish",
+                    "Faqat kompyuter qurilmalarini yig'ish va ularni jismoniy ta'mirlashni tushuntirish",
+                    "Matematik hisob-kitoblarni dasturlash tili orqali modelini yaratish",
+                    "Tashkiliy boshqaruv tizimlarini va buxgalteriya hisobini avtomatlashtirish"
+                ],
+                explain: "Fanning asosiy maqsadi bo'lajak o'qituvchilarga zamonaviy didaktik dasturlar yordamida ta'lim samaradorligini oshirish va elektron darsliklarni mustaqil yaratishni o'rgatish hisoblanadi.",
+                cat: "intro"
+            },
+            {
+                id: 2,
+                q: "Pedagogik dasturiy vosita (PDV) deyilganda nima tushuniladi?",
+                answer: "Kompyuter texnikasi imkoniyatlaridan foydalangan holda, o'quv jarayonini qisman yoki to'liq avtomatlashtiruvchi dasturiy vositalar majmuasi",
+                options: [
+                    "Kompyuter texnikasi imkoniyatlaridan foydalangan holda, o'quv jarayonini qisman yoki to'liq avtomatlashtiruvchi dasturiy vositalar majmuasi",
+                    "Faqat matnlar va jadvallarni chop etish uchun mo'ljallangan yordamchi operatsion dastur",
+                    "Sinflarga o'rnatiladigan jismoniy monitorlar va proektorlar to'plami",
+                    "O'quvchining kompyuterda ko'p vaqt o'yin o'ynashini ta'minlovchi dasturlar"
+                ],
+                explain: "PDV (Pedagogical Software) — didaktik maqsadlarga erishish, dars samaradorligini va o'quv faolligini oshirish uchun yaratilgan dasturiy-metodik vositadir.",
+                cat: "intro"
+            },
+            {
+                id: 3,
+                q: "Pedagogik dasturiy vositalarni funktsional xususiyatiga ko'ra qanday dasturlarga ajratish mumkin?",
+                answer: "O'rgatuvchi, mashq qildiruvchi, nazorat qiluvchi, simulyatorlar va virtual laboratoriyalar",
+                options: [
+                    "O'rgatuvchi, mashq qildiruvchi, nazorat qiluvchi, simulyatorlar va virtual laboratoriyalar",
+                    "Tizimli drayverlar, utilitlar, antiviruslar va tarmoq datchiklari",
+                    "Yozuvchi, tahrirlovchi, o'chiruvchi va formatlovchi tizimlar",
+                    "Matn protsessorlari, arxivatorlar va hisoblovchi kalkulyatorlar"
+                ],
+                explain: "Pedagogik dasturlar o'quv jarayonidagi o'rniga ko'ra o'rgatish, mustahkamlash, nazorat qilish va tajriba o'tkazish guruhlariga bo'linadi.",
+                cat: "intro"
+            },
+            {
+                id: 4,
+                q: "O'rgatuvchi darslik dasturlari qanday maqsadlarda qo'llaniladi?",
+                answer: "Yangi mavzuni mustaqil yoki o'qituvchi yordamida interaktiv o'zlashtirish va tushunish maqsadida",
+                options: [
+                    "Yangi mavzuni mustaqil yoki o'qituvchi yordamida interaktiv o'zlashtirish va tushunish maqsadida",
+                    "Faqat yakuniy nazoratlarni va testlarni kompyuterda topshirish uchun",
+                    "O'quvchilar reytingini jadval ko'rinishida tahlil qilish uchun",
+                    "Ma'lumotlar bazasini tarmoqlararo himoya qilish maqsadida"
+                ],
+                explain: "O'rgatuvchi PDV asosan mustaqil bilim olish, interaktiv ma'ruzalarni o'rganish va fanning asosiy tushunchalarini qabul qilish uchun qo'llaniladi.",
+                cat: "intro"
+            },
+            {
+                id: 5,
+                q: "PDV tarkibidagi dinamik illyustratsiyalar va animatsiyalar qaysi texnologiyalar orqali hosil qilinadi?",
+                answer: "Adobe Flash, Animate, Blender, 3ds Max va HTML5 Canvas",
+                options: [
+                    "Adobe Flash, Animate, Blender, 3ds Max va HTML5 Canvas",
+                    "Notepad++, Dreamweaver va FrontPage",
+                    "MS Excel, Access va MySQL",
+                    "Audacity, Sound Forge va Total Video Converter"
+                ],
+                explain: "Darsliklardagi animatsion, 2D va 3D harakatli namoyishlarni yaratish uchun grafik-animatsion texnologiyalardan (Flash, Blender va h.k.) foydalaniladi.",
+                cat: "multimedia"
+            },
+            {
+                id: 6,
+                q: "PDV tarkibidagi audio va ovozli qismlarni tahrirlashda qaysi dasturlardan foydalaniladi?",
+                answer: "Audacity, Adobe Audition, Sound Forge va WavePad",
+                options: [
+                    "Audacity, Adobe Audition, Sound Forge va WavePad",
+                    "Camtasia Studio, Premiere Pro va Vegas Pro",
+                    "Photoshop, Paint va CorelDraw",
+                    "Format Factory va Total Video Converter"
+                ],
+                explain: "Suxandonlar va diktorlar tomonidan o'qilgan ma'ruza matnlarini tahrirlash hamda tovush filtrlarini o'rnatish uchun Audacity, Audition kabi audio muharrirlar kerak bo'ladi.",
+                cat: "multimedia"
+            },
+            {
+                id: 7,
+                q: "PDV ma'lumotlar bazasini va talabalar baholarini saqlashda qaysi dasturiy vositalar qo'llaniladi?",
+                answer: "MS Access, MySQL, SQL Server va SQLite",
+                options: [
+                    "MS Access, MySQL, SQL Server va SQLite",
+                    "FrontPage, Notepad++ va VS Code",
+                    "Audacity, Format Factory va WinRAR",
+                    "Adobe Flash va Animate"
+                ],
+                explain: "Elektron dasturdagi o'quvchi ma'lumotlari, test natijalari va login parollarni saqlashda relyatsion ma'lumotlar bazalaridan (SQL, Access) foydalaniladi.",
+                cat: "theory"
+            },
+            {
+                id: 8,
+                q: "PDVlarni Internet tarmog'iga joylashtirishda qanday hujjat standartlaridan foydalaniladi?",
+                answer: "HTML, CSS, PHP va Javascript gipermatn hujjatlari",
+                options: [
+                    "HTML, CSS, PHP va Javascript gipermatn hujjatlari",
+                    "TXT, RTF va DOCX matn formatlari",
+                    "EXE va MSI arxiv fayllari",
+                    "MP3 va WAV audio oqimlari"
+                ],
+                explain: "Internetda ishlovchi onlayn va vebga yo'naltirilgan elektron darsliklar va resurslar HTML/CSS va veb-dasturlash tillari asosida tayyorlanadi.",
+                cat: "html"
+            },
+            {
+                id: 9,
+                q: "Elektron darsliklarni (PDV) loyihalash va tayyorlash jarayoni necha guruhga bo'linadi?",
+                answer: "3 guruh: Loyihalash (senariy tuzish), Ishlab chiqish (dasturlash va dizayn), Sinash va joriy etish",
+                options: [
+                    "3 guruh: Loyihalash (senariy tuzish), Ishlab chiqish (dasturlash va dizayn), Sinash va joriy etish",
+                    "2 guruh: Faqat yozish va printerda chop etish",
+                    "5 guruh: Barcha sohalarni faqat dars jadvaliga kiritish",
+                    "4 guruh: Faqat darsliklarni tarmoqqa yuklash va parollash"
+                ],
+                explain: "Elektron darslik yaratish tizimli jarayon bo'lib, u loyihalash, ishlab chiqish va yakuniy testlash (sinash) bosqichlarini qamrab oladi.",
+                cat: "theory"
+            },
+            {
+                id: 10,
+                q: "Fizika, Kimyo, Biologiya fanlariga oid virtual tajribalar, modellashtirish simulyatorlarini o'z ichiga olgan mashhur sayt qaysi?",
+                answer: "phet.colorado.edu (PhET Interactive Simulations)",
+                options: [
+                    "phet.colorado.edu (PhET Interactive Simulations)",
+                    "moodle.org",
+                    "wikipedia.org",
+                    "github.com"
+                ],
+                explain: "PhET — Kolorado universiteti tomonidan yaratilgan matematika va tabiiy fanlar bo'yicha dunyodagi eng mashhur interaktiv simulyatorlar saytidir.",
+                cat: "multimedia"
+            },
+            {
+                id: 11,
+                q: "Elektr zanjirlari, zaryadlar va elektr oqimini virtual modellashtirishda qaysi mashhur dastur ishlatiladi?",
+                answer: "Crocodile Physics (yoki Crocodile Clips)",
+                options: [
+                    "Crocodile Physics (yoki Crocodile Clips)",
+                    "Karel the Robot",
+                    "SbookBuilder",
+                    "Audacity"
+                ],
+                explain: "Crocodile Physics — fizik qonuniyatlar, xususan elektr bo'limini virtual sxemalar asosida amaliy tekshirish uchun o'quv simulyatoridir.",
+                cat: "multimedia"
+            },
+            {
+                id: 12,
+                q: "Mendeleev davriy jadvalidagi kimyoviy elementlarning xususiyatlarini interaktiv o'rganuvchi simulyator qaysi?",
+                answer: "Virtual ChemLab (yoki Crocodile Chemistry)",
+                options: [
+                    "Virtual ChemLab (yoki Crocodile Chemistry)",
+                    "PhET HTML5 Builder",
+                    "Camtasia Recorder",
+                    "Format Factory"
+                ],
+                explain: "Kimyoviy elementlar reaksiyasi va xossalarini vizual modellashtirishda Crocodile Chemistry hamda Virtual ChemLab yechimlari keng qo'llaniladi.",
+                cat: "multimedia"
+            },
+            {
+                id: 13,
+                q: "Informatikaning algoritmlash va dasturlash bo'limini o'quvchiga o'yin shaklida o'rgatuvchi simulyator qaysi?",
+                answer: "Karel (Karel the Robot) yoki Scratch",
+                options: [
+                    "Karel (Karel the Robot) yoki Scratch",
+                    "Crocodile Mathematics",
+                    "Html2chm converter",
+                    "Sound Forge"
+                ],
+                explain: "Karel the Robot va MIT Scratch dasturlari boshlang'ich sinf o'quvchilariga dasturlash mantiqini va algoritmlarni vizual tushuntirish uchun ishlatiladi.",
+                cat: "multimedia"
+            },
+            {
+                id: 14,
+                q: "Camtasia Studio dasturida video darslik yozishni boshlash (Record) va to'xtatish (Stop) standart tugmalari qaysilar?",
+                answer: "Boshlash uchun F9, to'xtatish uchun F10",
+                options: [
+                    "Boshlash uchun F9, to'xtatish uchun F10",
+                    "Boshlash uchun F5, to'xtatish uchun Esc",
+                    "Boshlash uchun Space, to'xtatish uchun Enter",
+                    "Boshlash uchun Ctrl + N, to'xtatish uchun Ctrl + Q"
+                ],
+                explain: "Camtasia Recorder yozuv panelida darslikni yozishni boshlash uchun F9, to'liq yakunlab yozuvni to'xtatish uchun F10 tugmalari qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 15,
+                q: "Camtasia Studio yozib olgan video darslikdagi sichqoncha ko'rsatkichi effektlari (Cursor Effects) qachon sozlanadi?",
+                answer: "Video to'liq yozib bo'lingach, Camtasia Editor tahrirlash oynasida",
+                options: [
+                    "Video to'liq yozib bo'lingach, Camtasia Editor tahrirlash oynasida",
+                    "Video yozilayotgan ayni vaqtda real-rejimda",
+                    "Faqat kompyuter yoqilayotgan vaqtda tizim sozlamalarida",
+                    "Internet tarmog'iga darslik yuklanayotgan paytda"
+                ],
+                explain: "Sichqonchaning bosilish tovushlari, yoritilishi (Cursor Effects) video yozilishidan so'ng, Camtasia Editor tahrirlovchi qismida sozlanadi.",
+                cat: "html"
+            },
+            {
+                id: 16,
+                q: "Camtasia Studio video darsida 'Tasvir ichida tasvir' (Picture-in-Picture) usuli nima?",
+                answer: "Kompyuter ekrani bilan bir vaqtda kameradan o'qituvchi yuzini burchakda ko'rsatib yozish",
+                options: [
+                    "Kompyuter ekrani bilan bir vaqtda kameradan o'qituvchi yuzini burchakda ko'rsatib yozish",
+                    "Ikkita turli audio oqimlarni bir vaqtda qo'shib yuborish",
+                    "Hujjatni faqat PDF ko'rinishida saqlash tartibi",
+                    "Darslik oynasining fon ranglarini butunlay o'chirish"
+                ],
+                explain: "PiP (Picture in Picture) — o'quvchi o'qituvchini hamda kompyuter ekranidagi darsni bir vaqtda ko'rishi uchun qo'llaniladigan didaktik usuldir.",
+                cat: "html"
+            },
+            {
+                id: 17,
+                q: "PDV tarkibidagi gipermatnli (HTML) darsliklarni yaratishda qaysi matn muharrirlari ishlatiladi?",
+                answer: "VS Code, Notepad++, Dreamweaver va FrontPage",
+                options: [
+                    "VS Code, Notepad++, Dreamweaver va FrontPage",
+                    "Photoshop, Paint va CorelDraw",
+                    "Sound Forge, Audacity va Format Factory",
+                    "MyTest, Hot Potatoes va Camtasia"
+                ],
+                explain: "HTML/CSS kodlari yordamida elektron darslik sahifalarini yozishda VS Code yoki Notepad++ kabi kod muharrirlari qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 18,
+                q: "Camtasia Studio tarkibiga qaysi ikkita asosiy mustaqil ilova kiradi?",
+                answer: "Camtasia Recorder (yozish) va Camtasia Editor (tahrirlash)",
+                options: [
+                    "Camtasia Recorder (yozish) va Camtasia Editor (tahrirlash)",
+                    "Camtasia Designer (grafika) va Camtasia Player (pleyer)",
+                    "Camtasia Converter (konverter) va Camtasia Database (baza)",
+                    "Camtasia Publisher (sayt) va Camtasia Animator (animatsiya)"
+                ],
+                explain: "Dastur ikki qismdan iborat: ekrandan video darsni yozib oluvchi Recorder hamda uni tahrirlovchi Editor qismi.",
+                cat: "html"
+            },
+            {
+                id: 19,
+                q: "Tayyorlangan multimedia va video darslik formatlarini boshqa qurilmalarga moslab konvertatsiyalashda qaysi dasturlar ishlatiladi?",
+                answer: "Format Factory va Total Video Converter",
+                options: [
+                    "Format Factory va Total Video Converter",
+                    "WinRAR va 7-Zip arxivatorlari",
+                    "Photoshop va Illustrator",
+                    "MySQL va Access"
+                ],
+                explain: "Video darslarni MP4, AVI, MKV kabi turli formatlarga va kichikroq hajmlarga o'tkazishda konverter dasturlar (Format Factory va b.) qo'llaniladi.",
+                cat: "multimedia"
+            },
+            {
+                id: 20,
+                q: "Elektron darsliklar va testlar yaratishga mo'ljallangan mashhur 'Hot Potatoes' dasturi yordamida qanday testlar yaratish mumkin?",
+                answer: "Krossvordlar, moslashtirish, bo'shliqlarni to'ldirish va ko'p tanlovli testlar",
+                options: [
+                    "Krossvordlar, moslashtirish, bo'shliqlarni to'ldirish va ko'p tanlovli testlar",
+                    "Faqat matematik formulalar va 3D modellarni chizish testlari",
+                    "Faqat audio yozish va video darsliklarni tahrirlash",
+                    "Tizim drayverlarini va antiviruslar nazoratini tekshirish"
+                ],
+                explain: "Hot Potatoes — o'qituvchilar uchun mustaqil interaktiv veb-mashqlar (krossvordlar, testlar) yaratib beruvchi bepul dasturiy vositadir.",
+                cat: "moodle"
+            },
+            {
+                id: 21,
+                q: "Kompyuterning ta'lim tizimidagi asosiy 4 ta foydalanish yo'nalishi qaysilar?",
+                answer: "O'rganish ob'ekti, o'qitishning texnik vositasi, ta'limni boshqarish va ilmiy-pedagogik izlanish vositasi",
+                options: [
+                    "O'rganish ob'ekti, o'qitishning texnik vositasi, ta'limni boshqarish va ilmiy-pedagogik izlanish vositasi",
+                    "Antivirus o'rnatish, internet brauzerlarni ochish, printerdan foydalanish va arxivlash",
+                    "Faqat test yaratish, video dars yozish, o'yin o'ynash va ovozlashtirish",
+                    "Dars jadvali tuzish, baholash, talabalar ruxsatnomasi va drayverlar o'rnatish"
+                ],
+                explain: "Kompyuter maktabda ham o'rganiladigan fan (Informatika), ham dars o'tish quroli, ham admin boshqaruv tizimi va ham ilmiy tadqiqotlar uchun hisoblagich vazifasini bajaradi.",
+                cat: "theory"
+            },
+            {
+                id: 22,
+                q: "Kompyuterning 'o'rganish ob'ekti' sifatida qo'llanilishiga qaysi misol mos keladi?",
+                answer: "Informatika darsida kompyuterning tuzilishi, ishlash prinsiplari va dasturlashni o'rganish",
+                options: [
+                    "Informatika darsida kompyuterning tuzilishi, ishlash prinsiplari va dasturlashni o'rganish",
+                    "Fizika yoki tarix darsini kompyuterdagi tayyor slaydlar orqali tushuntirish",
+                    "Talabalar baholari va davomatini ma'lumotlar bazasiga kiritib borish",
+                    "Elektron darslik senariysini loyihalash uchun pedagoglar kengashini yig'ish"
+                ],
+                explain: "Kompyuterning o'rganish ob'ekti bo'lishi — bevosita kompyuter texnologiyasining o'zini o'rganish va tahlil qilishni anglatadi.",
+                cat: "theory"
+            },
+            {
+                id: 23,
+                q: "Kompyuterning 'o'qitishning texnik vositasi' (OTV) sifatida foydalanilishiga qaysi holat misol bo'ladi?",
+                answer: "Kimyo yoki fizika darslarida virtual tajribalarni kompyuter simulyatorlarida o'tkazish",
+                options: [
+                    "Kimyo yoki fizika darslarida virtual tajribalarni kompyuter simulyatorlarida o'tkazish",
+                    "Informatika fanidan kompyuter detallarini qismlarga ajratib dars o'tish",
+                    "Fakultet dekanatida talabalar reytingini Excelda hisoblab borish",
+                    "Olimpiada ishtirokchilariga kompyuter sinovlaridan sertifikatlar tarqatish"
+                ],
+                explain: "Kompyuter OTV (O'qitishning Texnik Vositasi) sifatida qo'llanganda, u boshqa fanlarni chuqurroq va ko'rgazmali tushuntirish vositasi bo'lib xizmat qiladi.",
+                cat: "theory"
+            },
+            {
+                id: 24,
+                q: "Pedagogik dasturiy vositalarni (PDV) yaratishga qo'yiladigan talablar guruhiga qaysilar kiradi?",
+                answer: "Didaktik, metodik, psixologik, ergonomik, estetik va texnik talablar",
+                options: [
+                    "Didaktik, metodik, psixologik, ergonomik, estetik va texnik talablar",
+                    "Faqat matn o'lchami va sahifaning oq rangda bo'lish talabi",
+                    "Faqat internet drayverlari va kompyuter operativ xotirasi talablari",
+                    "Faqat test savollari soni va dars vaqti davomiyligi talabi"
+                ],
+                explain: "Har qanday ta'limiy dastur o'zlashtirish oson bo'lishi uchun pedagogik (didaktik, psixologik) hamda texnik-ergonomik (tasvir kontrastligi, qulaylik) talablarga javob berishi shart.",
+                cat: "didactic"
+            },
+            {
+                id: 25,
+                q: "PDVga qo'yiladigan didaktik talablarning 'Ilmiylik' tamoyili mazmuni nima?",
+                answer: "Dasturdagi barcha ma'lumotlar, ta'riflar va qonunlar zamonaviy fanning eng to'g'ri va ishonchli faktlariga asoslanishi",
+                options: [
+                    "Dasturdagi barcha ma'lumotlar, ta'riflar va qonunlar zamonaviy fanning eng to'g'ri va ishonchli faktlariga asoslanishi",
+                    "Dastur faqat ingliz tilida va chet el darsliklari asosida yozilgan bo'lishi",
+                    "Dasturda faqat murakkab matematik formulalar va grafiklar qo'llanilishi",
+                    "Dasturning faqat darslik muallifi tomonidan kompyuterga o'rnatilishi"
+                ],
+                explain: "Ilmiylik tamoyili o'quvchiga yolg'on, eskirgan yoki ilmiy isbotlanmagan xato tushunchalarni darslik sifatida berishni taqiqlaydi.",
+                cat: "didactic"
+            },
+            {
+                id: 26,
+                q: "PDVga qo'yiladigan didaktik talablarning 'Tushunarlilik' (Dostupnost) tamoyili nima?",
+                answer: "O'quv materialining o'quvchilarning yoshi, bilim darajasi va psixofiziologik xususiyatlariga mos bo'lishi",
+                options: [
+                    "O'quv materialining o'quvchilarning yoshi, bilim darajasi va psixofiziologik xususiyatlariga mos bo'lishi",
+                    "Dasturni yuklab olish va o'rnatish jarayonining o'ta oson va soddaligi",
+                    "Dasturning faqat sodda qoralamalar va izohlardan iborat bo'lishi",
+                    "Dasturda hech qanday testlar va nazoratlar bo'lmasligi"
+                ],
+                explain: "Tushunarlilik — murakkab mavzularni o'quvchining yoshi va idrok darajasiga moslab, tushunarli tilda va izchil bayon etishdir.",
+                cat: "didactic"
+            },
+            {
+                id: 27,
+                q: "PDVga qo'yiladigan didaktik talablarning 'Muammolilik' tamoyili nima?",
+                answer: "O'quvchini mustaqil fikrlashga, muammoli vaziyatlarni tahlil qilib yechim topishga undash",
+                options: [
+                    "O'quvchini mustaqil fikrlashga, muammoli vaziyatlarni tahlil qilib yechim topishga undash",
+                    "Dasturning kompyuterda ochilmay qolishi va texnik xatoliklar berishi",
+                    "O'quvchiga faqat javobsiz va yechimi bo'lmagan qiyin testlarni berish",
+                    "Dasturda faqat matnli ma'lumotlarni ko'rsatib, boshqa narsani cheklash"
+                ],
+                explain: "Muammolilik — darsda tayyor qoliplarni bermasdan, muammoli didaktik vaziyatlar orqali talabani mustaqil tadqiqotga va aqliy faollikka chorlashdir.",
+                cat: "didactic"
+            },
+            {
+                id: 28,
+                q: "PDVga qo'yiladigan ergonomik talablarning 'Comfort vizual muhit' tamoyili nimani nazarda tutadi?",
+                answer: "Ekrandagi matnlar shrifti o'lchami, kontrastlik, ranglarning ko'zni charchatmasligi va vizual tozalik",
+                options: [
+                    "Ekrandagi matnlar shrifti o'lchami, kontrastlik, ranglarning ko'zni charchatmasligi va vizual tozalik",
+                    "Kompyuter xonasida o'rnatilgan yumshoq stullar va mebellar qulayligi",
+                    "Dasturiy fayllarning diskda juda kichik hajm egallashi",
+                    "Internet tarmog'ining yuqori tezlikda darslikni yuklab bera olishi"
+                ],
+                explain: "Ergonomik talablar dars davomida o'quvchining charchab qolmasligi, ko'rish qobiliyati pasaymasligi uchun ranglar va interfeys qulayligini ta'minlaydi.",
+                cat: "didactic"
+            },
+            {
+                id: 29,
+                q: "PDVga qo'yiladigan ergonomik talablarning 'Rang xarakteristikalari' tamoyiliga ko'ra qaysi ranglar tavsiya etiladi?",
+                answer: "Ko'zni toliqtirmaydigan neytral ranglar, pastel tonlar, o'quv matnlari uchun yuqori kontrastli oq va qora ranglar",
+                options: [
+                    "Ko'zni toliqtirmaydigan neytral ranglar, pastel tonlar, o'quv matnlari uchun yuqori kontrastli oq va qora ranglar",
+                    "Haddan tashqari yorqin qizil, sariq, yashil va miltillovchi neon ranglar",
+                    "Faqat bitta ko'k rangning turli darajadagi quyuq va yorqin variantlari",
+                    "Faqat rangsiz oq va qora karkasli konturlar to'plami"
+                ],
+                explain: "Neytral va pastel ranglar vizual charchoqni kamaytiradi, diqqatni jamlashga yordam beradi va o'qish tezligini oshiradi.",
+                cat: "didactic"
+            },
+            {
+                id: 30,
+                q: "PDVga qo'yiladigan psixologik talablarning 'Idrok etish' mazmuni nima?",
+                answer: "Axborotning inson idroki qonuniyatlariga (yaxlitlik, mantiqiylik, vizual shakl) muvofiq taqdim etilishi",
+                options: [
+                    "Axborotning inson idroki qonuniyatlariga (yaxlitlik, mantiqiylik, vizual shakl) muvofiq taqdim etilishi",
+                    "Talabaning barcha savollarga faqat o'z his-tuyg'ulari bilan javob berishi",
+                    "Dasturning faqat psixologik testlar to'plamidan iborat bo'lishi",
+                    "Dars jadvalidagi psixologiya darslarining vaqtini moslash"
+                ],
+                explain: "Psixologik talablar — axborotni kognitiv idrok darajalariga (visual, audio) moslab uzatishni taqozo etadi.",
+                cat: "didactic"
+            },
+            {
+                id: 31,
+                q: "PDVga qo'yiladigan psixologik talablarning 'Xotira' mazmuni nimani taqozo etadi?",
+                answer: "Qisqa muddatli xotirani to'ldirib yubormasdan, darsni tizimli va assotsiativ tarzda xotirada uzoq muddat saqlashga yo'naltirish",
+                options: [
+                    "Qisqa muddatli xotirani to'ldirib yubormasdan, darsni tizimli va assotsiativ tarzda xotirada uzoq muddat saqlashga yo'naltirish",
+                    "O'quvchini darslikdagi barcha matnlarni so'zma-so'z yodlashga majburlash",
+                    "Kompyuter xotirasidagi (RAM) saqlanmagan barcha dars ma'lumotlarini o'chirish",
+                    "Darsning faqat darslik oxiridagi xulosa qismini eslab qolish"
+                ],
+                explain: "Inson qisqa muddatli xotirada cheklangan axborotni saqlaydi (7±2 qoidasi). PDV darslarni bloklarga ajratib, oson esda qoladigan tarzda ko'rsatishi kerak.",
+                cat: "didactic"
+            },
+            {
+                id: 32,
+                q: "O'rganish va ta'lim berish uchun qulay shakllantirilgan, ilmiy jihatdan tizimlashtirilgan o'quv manbasi nima deb ataladi?",
+                answer: "Elektron darslik (ED)",
+                options: [
+                    "Elektron darslik (ED)",
+                    "Veb-sayt xaritasi (Sitemap)",
+                    "Camtasia Video darsi",
+                    "SCORM Standart paketi"
+                ],
+                explain: "Elektron darslik — o'quv fanining mavzulari, grafik va audio multimediyalar hamda nazorat testlarini o'zida yaxlit birlashtirgan raqamli didaktik manbadir.",
+                cat: "theory"
+            },
+            {
+                id: 33,
+                q: "Maqsadga yo'naltirilgan, pedagogik stsenariy va metodik izchillikka ega bo'lgan dasturiy qo'llanma nima?",
+                answer: "Elektron o'quv qo'llanma",
+                options: [
+                    "Elektron o'quv qo'llanma",
+                    "Bloknot matni (TXT)",
+                    "Moodle ma'ruza sahifasi",
+                    "Format Factory konverteri"
+                ],
+                explain: "Elektron o'quv qo'llanma darslikka nisbatan kengroq, amaliy mashqlar va muayyan metodik senariylar bo'yicha mustaqil ishlashga mo'ljallangan qo'shimcha vositadir.",
+                cat: "theory"
+            },
+            {
+                id: 34,
+                q: "Elektron darslik yaratish guruhida 'Sohani (mavzuni) tanlash, stsenariy yozish va ovoz matnlarini tayyorlash' kimning vazifasi?",
+                answer: "Muallif (Mavzu mutaxassisi / Pedagog)",
+                options: [
+                    "Muallif (Mavzu mutaxassisi / Pedagog)",
+                    "Grafik dizayner",
+                    "Suxandon (Diktor)",
+                    "Sifat nazoratchisi (Tester)"
+                ],
+                explain: "Mavzu bo'yicha ilmiy materialni tizimlashtirish, stsenariy loyihasini yozish bevosita fan o'qituvchisi (muallif)ning vazifasidir.",
+                cat: "theory"
+            },
+            {
+                id: 35,
+                q: "Elektron darslik yaratish guruhida 'Menyu, ishchi oyna va tugmalar dizaynini yaratish, rasmlarni tahrirlash' kimning ishi?",
+                answer: "Grafik Dizayner",
+                options: [
+                    "Grafik Dizayner",
+                    "Dasturchi (Koder)",
+                    "Suxandon (Diktor)",
+                    "Mavzu muallifi"
+                ],
+                explain: "Elektron darslikning vizual estetikasi, interfeys elementlari, tugmalar va fonga oid bezaklarni dizayner chizadi va tayyorlaydi.",
+                cat: "theory"
+            },
+            {
+                id: 36,
+                q: "Elektron darslik guruhida 'Montaj qilish, testlarni va amaliy-interaktiv o'yinlarni dasturlash' kimning vazifasi?",
+                answer: "Dasturchi (Koder / Texnik mutaxassis)",
+                options: [
+                    "Dasturchi (Koder / Texnik mutaxassis)",
+                    "Diktor",
+                    "Metodist o'qituvchi",
+                    "Buyurtmachi tashkilot"
+                ],
+                explain: "Senariydagi metodik talablar va dizayner chizgan rasmlarni kod yordamida harakatlantirish va yaxlit dastur (.exe) holiga keltirish dasturchining ishi.",
+                cat: "theory"
+            },
+            {
+                id: 37,
+                q: "Elektron darslik guruhida 'Darslik matnlarini va audio ma'ruzalarni ifodali va tushunarli o'qib berish' kimning vazifasi?",
+                answer: "Suxandon (Diktor)",
+                options: [
+                    "Suxandon (Diktor)",
+                    "Grafik dizayner",
+                    "Sifat nazoratchisi",
+                    "Dasturchi"
+                ],
+                explain: "Audio qismlardagi matnni professional darajada, aniq talaffuz (orfoepik qoidalar) bilan o'qish suxandon yoki diktor zimmasida bo'ladi.",
+                cat: "theory"
+            },
+            {
+                id: 38,
+                q: "Elektron darslik guruhida 'Yaratilgan mahsulotni sinash (xatolarini tekshirish) va qo'llanmani yaratish' kimning vazifasi?",
+                answer: "Sifat nazoratchisi (Tester / Sinovchi)",
+                options: [
+                    "Sifat nazoratchisi (Tester / Sinovchi)",
+                    "Suxandon",
+                    "Grafik dizayner",
+                    "Mavzu muallifi"
+                ],
+                explain: "Dasturning xatosiz ishlashini (bugs), tugmalarning to'g'ri bog'lanishini tekshirish tester (sinovchi) tomonidan amalga oshiriladi.",
+                cat: "theory"
+            },
+            {
+                id: 39,
+                q: "O'rgatuvchi interaktiv dasturlar, slaydlar, testlar va metodik manbalarning yaxlit zamonaviy majmui nima deyiladi?",
+                answer: "Elektron Axborot Ta'lim Resursi (EATR)",
+                options: [
+                    "Elektron Axborot Ta'lim Resursi (EATR)",
+                    "Bloknot matni (TXT)",
+                    "HTML2chm converter",
+                    "Dars jadvali moduli"
+                ],
+                explain: "EATR — ta'limni raqamli boshqarish, mustaqil ta'lim olish va o'rgatish imkonini beruvchi barcha raqamli didaktik materiallar yig'indisidir.",
+                cat: "theory"
+            },
+            {
+                id: 40,
+                q: "Elektron darsliklar odatda qanday uchta asosiy didaktik qismdan iborat bo'ladi?",
+                answer: "O'rgatuvchi, mashq qildiruvchi va nazorat qiluvchi qismlar",
+                options: [
+                    "O'rgatuvchi, mashq qildiruvchi va nazorat qiluvchi qismlar",
+                    "Yozuvchi, formatlovchi va arxivlovchi qismlar",
+                    "Faqat matn, rasm va videorolik qismlari",
+                    "Dastlabki o'rnatish, drayver va parollash qismlari"
+                ],
+                explain: "Interaktiv darslik avval mavzuni o'rgatadi (o'rgatuvchi), so'ng uni mustahkamlaydi (mashq qildiruvchi) va yakunida bilimlarni baholaydi (nazorat qiluvchi).",
+                cat: "theory"
+            },
+            {
+                id: 41,
+                q: "Elektron darsliklarni yaratishda sifatni buzmagan holda qanday grafik rasmlardan foydalangan ma'qul?",
+                answer: "Vektorli grafik tasvirlar (SVG, EPS, AI)",
+                options: [
+                    "Vektorli grafik tasvirlar (SVG, EPS, AI)",
+                    "Past o'lchamli rastrli BMP rasmlar",
+                    "Faqat qora va oq rangli chizmalar",
+                    "Faqat yuqori siqilgan GIF animatsiyalar"
+                ],
+                explain: "Vektorli rasmlar (M: SVG) darslik kattalashtirilganda yoki kichraytirilganda ham o'zining tiniqligini va sifatini yo'qotmaydi.",
+                cat: "multimedia"
+            },
+            {
+                id: 42,
+                q: "Delphi yoki shunga o'xshash dasturlash muhitlarida 'Timer' (Tmer) komponentining asosiy vazifasi nima?",
+                answer: "Vaqt datchigi sifatida hodisalarni vaqt bo'yicha boshqarish (test vaqtini nazorat qilish)",
+                options: [
+                    "Vaqt datchigi sifatida hodisalarni vaqt bo'yicha boshqarish (test vaqtini nazorat qilish)",
+                    "Matn harflari o'lchamini kattalashtirib berish",
+                    "Rasm ranglarini o'zgartirish va filtrlash",
+                    "Ovozli fayllarni MP3 formatga konvertatsiya qilish"
+                ],
+                explain: "Timer komponenti vaqt bo'yicha ma'lum vaqtdan so'ng (M: 60 soniya) testni avtomatik yopish yoki dars vaqtini hisoblab borish uchun ishlatiladi.",
+                cat: "theory"
+            },
+            {
+                id: 43,
+                q: "Multimedia vositalari va uning mahsulotlari tarkibiga nimalar kiradi?",
+                answer: "Matn, ovoz, rasm, video va animatsiyalarning yaxlit birikmasi",
+                options: [
+                    "Matn, ovoz, rasm, video va animatsiyalarning yaxlit birikmasi",
+                    "Faqat kompyuter tizimli bloki va uning ona platasi",
+                    "Faqat kompyuter xotirasidagi (.docx) hujjatlar",
+                    "Faqat o'quv xonasidagi stollar va doskalar"
+                ],
+                explain: "Multimedia (multimedia — ko'p muhit) axborotni bir vaqtda matn, audio, rasm va video oqimida uzatish texnologiyasidir.",
+                cat: "multimedia"
+            },
+            {
+                id: 44,
+                q: "GIF formatli tasvir va animatsiyalar maksimal darajada necha xil rangni ifodalaydi?",
+                answer: "256 xil rang",
+                options: ["256 xil rang", "16.7 million rang", "65536 xil rang", "Faqat 16 xil asosiy rang"],
+                explain: "GIF formati ranglar palitrasi cheklangan bo'lib, ko'pi bilan 256 ta rangni qo'llab-quvvatlaydi, shu bois u sodda animatsiyalarda ishlatiladi.",
+                cat: "multimedia"
+            },
+            {
+                id: 45,
+                q: "JPEG formatli tasvir va fotosuratlar maksimal darajada necha xil rangni ifodalaydi?",
+                answer: "16.7 million rang (24-bit True Color)",
+                options: [
+                    "16.7 million rang (24-bit True Color)",
+                    "256 xil rang",
+                    "65536 xil rang",
+                    "Faqat 1000 xil yorqin rang"
+                ],
+                explain: "JPEG formati millionlab ranglarni qamrab olgani uchun real fotosuratlar va murakkab tasvirlarni saqlashda qo'llaniladi.",
+                cat: "multimedia"
+            },
+            {
+                id: 46,
+                q: "Eski standartdagi CD disklarga maksimal darajada qancha hajmdagi ma'lumotlar sig'adi?",
+                answer: "700 MB",
+                options: ["700 MB", "4.7 GB", "8.5 GB", "100 MB"],
+                explain: "Standart Compact Disc (CD) disklari o'zida ko'pi bilan 700 Megabaytgacha ma'lumot, audio yoki darsliklarni saqlay olgan.",
+                cat: "multimedia"
+            },
+            {
+                id: 47,
+                q: "Veb-sahifadagi jadvalning ustunlarini (Columns) belgilovchi HTML tegi qaysi?",
+                answer: "<td> (table data) yoki <col>",
+                options: ["<td> (table data) yoki <col>", "<tr> (table row)", "<table>", "<th> (table header)"],
+                explain: "HTMLda jadval qatorlari <tr> bilan yaratiladi, ustun katakchalari esa <td> tegi yordamida shakllantiriladi.",
+                cat: "html"
+            },
+            {
+                id: 48,
+                q: "Eski HTML versiyalarida matn shrifti va uning o'lchamini belgilovchi teg qaysi?",
+                answer: "<font size='...'>",
+                options: ["<font size='...'>", "<style size='...'>", "<text o'lcham='...'>", "<p size='...'>"],
+                explain: "<font> tegi orqali shriftning o'lchami (size), rangi (color) va oilasi (face) belgilanadi (Hozirda buni CSS bajaradi).",
+                cat: "html"
+            },
+            {
+                id: 49,
+                q: "HTMLda eng yuqori va eng katta darajali sarlavha tegi qaysi?",
+                answer: "<h1> (Heading 1)",
+                options: ["<h1> (Heading 1)", "<h6>", "<header>", "<head>"],
+                explain: "HTMLda h1 dan h6 gacha sarlavhalar bor. Eng kattasi va muhimi h1, eng kichigi h6 sarlavha hisoblanadi.",
+                cat: "html"
+            },
+            {
+                id: 50,
+                q: "HTML-hujjat fayllari asosan qaysi kengaytmalarda saqlanadi?",
+                answer: ".html yoki .htm",
+                options: [".html yoki .htm", ".docx yoki .doc", ".xlsx", ".txt"],
+                explain: "Brauzerlar HTML kodlarini o'qishi uchun fayllar har doim '.html' yoki '.htm' kengaytmasida saqlanishi shart.",
+                cat: "html"
+            },
+            {
+                id: 51,
+                q: "HTML tilida yangi veb-kod yozishni boshlashni va uning tugashini ta'minlovchi juft teglarni aniqlang.",
+                answer: "<html> va </html>",
+                options: [
+                    "<html> va </html>",
+                    "<body> va </body>",
+                    "<head> va </head>",
+                    "<start> va <end>"
+                ],
+                explain: "Barcha veb-kodlar <html> tegi ichiga joylashtiriladi va u hujjatning boshlanishi va tugashini bildiradi.",
+                cat: "html"
+            },
+            {
+                id: 52,
+                q: "HTML dasturlash tilida kodlarni yozish uchun qaysi sodda ishchi muhit (dastur) dastlab ishlatiladi?",
+                answer: "Bloknot (Notepad / WordPad / Notepad++)",
+                options: ["Bloknot (Notepad / WordPad / Notepad++)", "MS Word", "Photoshop", "Camtasia Studio"],
+                explain: "HTML — bu oddiy matnli kodlar bo'lgani sababli, uni yozishda eng sodda Bloknot (Notepad) dasturi ham kifoya qiladi.",
+                cat: "html"
+            },
+            {
+                id: 53,
+                q: "Web-sahifadagi ma'lum bir matnning tagiga chizib ko'rsatish (Underline) tegi qaysi?",
+                answer: "<u> va </u>",
+                options: ["<u> va </u>", "<i> va </i>", "<b> va </b>", "<s> va </s>"],
+                explain: "<u> tegi (Underline) matn ostiga gorizontal chiziq tortish uchun ishlatiladi.",
+                cat: "html"
+            },
+            {
+                id: 54,
+                q: "HTML hujjatida yangi satrga o'tish (Line Break) uchun ishlatiladigan toqsiz teg qaysi?",
+                answer: "<br> (Break)",
+                options: ["<br> (Break)", "<p> (Paragraph)", "<hr>", "<td>"],
+                explain: "<br> tegi yordamida yozilayotgan matnni yangi qatorga o'tkazish (Enter tugmasi kabi) amalga oshiriladi.",
+                cat: "html"
+            },
+            {
+                id: 55,
+                q: "Web-sahifadagi matnni og'ma (Kursiv / Italic) ko'rinishda yozish tegi qaysi?",
+                answer: "<i> va </i>",
+                options: ["<i> va </i>", "<b> va </b>", "<u> va </u>", "<em> va </em>"],
+                explain: "<i> tegi (Italic) matn harflarini o'ng tomonga bir oz egib, og'ma (kursiv) ko'rinishda tasvirlaydi.",
+                cat: "html"
+            },
+            {
+                id: 56,
+                q: "HTMLdagi <P ALIGN='JUSTIFY'> buyrug'ining vazifasi nimadan iborat?",
+                answer: "Paragraf (abzas) matnini sahifaning chap va o'ng chegaralari bo'yicha tekislash",
+                options: [
+                    "Paragraf (abzas) matnini sahifaning chap va o'ng chegaralari bo'yicha tekislash",
+                    "Matnni sahifaning faqat markazi bo'yicha tekislab ko'rsatish",
+                    "Yangi bo'sh satr hosil qilish va uning chizig'ini tortish",
+                    "Matndagi barcha harflarni bosh harf rejimiga o'tkazish"
+                ],
+                explain: "Align='justify' buyrug'i matn satrlari uzunligini chap va o'ng tomondan teng qilib (ikki yonga) tekislaydi.",
+                cat: "html"
+            },
+            {
+                id: 57,
+                q: "Web-sahifaning brauzer tabida (tepa sarlavhasida) ko'rinadigan nomini (Title) qaysi teg ichida yozamiz?",
+                answer: "<title> va </title>",
+                options: ["<title> va </title>", "<head>", "<h1>", "<body>"],
+                explain: "<title> tegi sahifaning nomini brauzer oynasining yuqori tab panelida aks ettirish uchun xizmat qiladi.",
+                cat: "html"
+            },
+            {
+                id: 58,
+                q: "Moodle tizimi qanday kengaytmaga (ma'noga) ega?",
+                answer: "Modular Object-Oriented Dynamic Learning Environment (Modulli ob'ektga yo'naltirilgan dinamik o'quv muhiti)",
+                options: [
+                    "Modular Object-Oriented Dynamic Learning Environment (Modulli ob'ektga yo'naltirilgan dinamik o'quv muhiti)",
+                    "Modern Online Open Distance Learning Education (Zamonaviy onlayn ochiq masofaviy ta'lim)",
+                    "Multitasking Operating Office Database License (Ko'p vazifali ofis ma'lumotlar bazasi litsenziyasi)",
+                    "Management of Online Organization and Distance Exams (Masofaviy imtihonlarni boshqarish tizimi)"
+                ],
+                explain: "Moodle — masofaviy ta'limni boshqarish uchun dunyodagi eng ommabop bepul va ochiq kodli o'quv platformasidir.",
+                cat: "moodle"
+            },
+            {
+                id: 59,
+                q: "Moodle dasturiy majmuasi (LMS) kim tomonidan birinchi bor yaratilgan?",
+                answer: "Martin Dougiamas",
+                options: ["Martin Dougiamas", "Bill Gates", "Linus Torvalds", "Steve Jobs"],
+                explain: "Moodle platformasi 2002-yilda avstraliyalik kognitiv pedagog va dasturchi Martin Dougiamas tomonidan asos solingan.",
+                cat: "moodle"
+            },
+            {
+                id: 60,
+                q: "LMS qisqartmasining to'liq inglizcha ma'nosi nima?",
+                answer: "Learning Management System (O'quv jarayonini boshqarish tizimi)",
+                options: [
+                    "Learning Management System (O'quv jarayonini boshqarish tizimi)",
+                    "Local Network Machine System (Mahalliy kompyuter tarmoq tizimi)",
+                    "License Model Software (Litsenziyalangan dasturiy vositalar modeli)",
+                    "Logical Mathematics and Science (Mantiqiy matematika va fanlar)"
+                ],
+                explain: "LMS — elektron o'quv kurslarini yaratish, foydalanuvchilar (talabalar) davomati va baholarini nazorat qiluvchi yaxlit boshqaruv tizimidir.",
+                cat: "moodle"
+            },
+            {
+                id: 61,
+                q: "Moodle dasturiy majmuasi qaysi dasturlash tili va ma'lumotlar bazasida ishlaydi?",
+                answer: "PHP dasturlash tili va MySQL (MariaDB) ma'lumotlar bazasi",
+                options: [
+                    "PHP dasturlash tili va MySQL (MariaDB) ma'lumotlar bazasi",
+                    "C# tili va MS Access bazasi",
+                    "Python tili va Oracle ma'lumotlar ombori",
+                    "C++ tili va drayverlar tizimi"
+                ],
+                explain: "Moodle veb-ilovasi bo'lgani sababli u PHP tilida yozilgan va uning ma'lumotlari MySQL kabi relyatsion bazada saqlanadi.",
+                cat: "moodle"
+            },
+            {
+                id: 62,
+                q: "Moodle tizimining rasmiy xalqaro internet veb-manzili qanday?",
+                answer: "moodle.org",
+                options: ["moodle.org", "moodle.com", "moodle.net", "moodle.edu"],
+                explain: "Moodle — ochiq va bepul (open-source) jamiyat loyihasi bo'lgani uchun uning rasmiy manzili '.org' (moodle.org) domeni orqali ochiladi.",
+                cat: "moodle"
+            },
+            {
+                id: 63,
+                q: "LMS tizimlari (Moodle) uchun elektron darslik va o'quv paketlarini qaysi xalqaro standart talabi asosida yaratish tavsiya etiladi?",
+                answer: "SCORM (yoki IMS) standart paketi",
+                options: [
+                    "SCORM (yoki IMS) standart paketi",
+                    "ISO 9001 xalqaro standarti",
+                    "IEEE 802.11 Wi-Fi standarti",
+                    "W3C HTML standart tahriri"
+                ],
+                explain: "SCORM standarti elektron darsliklarni istalgan boshqa LMS (Moodle, Blackboard va b.) tizimlariga mos ravishda integratsiya qilish imkonini beradi.",
+                cat: "moodle"
+            },
+            {
+                id: 64,
+                q: "Moodle platformasida ikkita ob'ekt (masalan, tushuncha va uning ta'rifi) o'rtasidagi to'g'ri aloqalarni topish testi qanday nomlanadi?",
+                answer: "Javobni mos qo'yish (Matching)",
+                options: [
+                    "Javobni mos qo'yish (Matching)",
+                    "Bir tanlovli test (Single choice)",
+                    "Insho shaklidagi test (Essay)",
+                    "Qisqa javobli test (Short answer)"
+                ],
+                explain: "Moslashtirish (Matching) savol turida talabadan chap tomondagi savollarga o'ng tomondagi mos variantlarni to'g'ri biriktirish talab qilinadi.",
+                cat: "moodle"
+            },
+            {
+                id: 65,
+                q: "Moodle-da ko'p variantlar ichidan faqat bitta to'g'ri javobni tanlash testi qanday ataladi?",
+                answer: "Bir tanlovli test (Single choice / Multiple choice with single answer)",
+                options: [
+                    "Bir tanlovli test (Single choice / Multiple choice with single answer)",
+                    "Ko'p tanlovli test (Multiple choice with multiple answers)",
+                    "Insho (Essay)",
+                    "Moslashtirish (Matching)"
+                ],
+                explain: "Talaba taklif etilgan 4-5 ta variantdan faqatgina bitta eng to'g'ri variant darchasini belgilashi mumkin.",
+                cat: "moodle"
+            },
+            {
+                id: 66,
+                q: "SbookBuilder dasturi yordamida yaratilayotgan darslik qanday yakuniy formatda saqlanadi?",
+                answer: "*.exe (Bajariluvchi dastur)",
+                options: ["*.exe (Bajariluvchi dastur)", "*.docx hujjat", "*.mp4 video", "*.chm ma'lumotnoma"],
+                explain: "SbookBuilder HTML hujjatlarini foydalanuvchi kompyuterida darslik kabi ochilishi uchun yagona mustaqil '.exe' dasturi holiga keltiradi.",
+                cat: "html"
+            },
+            {
+                id: 67,
+                q: "Html2chm dasturining asosiy vazifasi nima?",
+                answer: "Veb-sahifalar to'plamini yagona Microsoft yordamchi ma'lumotnomasi (*.chm) formatiga aylantirish",
+                options: [
+                    "Veb-sahifalar to'plamini yagona Microsoft yordamchi ma'lumotnomasi (*.chm) formatiga aylantirish",
+                    "Ovozli fayllarni MP3 formatga konvertatsiya qilish",
+                    "Darslik uchun test savollari va krossvordlar yaratish",
+                    "Veb-sahifalardagi xatoliklarni tahlil qilish va o'chirish"
+                ],
+                explain: "Html2chm dasturi yordamida Windows operatsion tizimining standart ma'lumotnoma kitobi (.chm) ko'rinishidagi darsliklar tayyorlanadi.",
+                cat: "html"
+            },
+            {
+                id: 68,
+                q: "HTML matnida bir nechta so'zlar yoki belgilar orasidagi bo'shliqni (probel) saqlab qolish maxsus kodi qaysi?",
+                answer: "&nbsp; (non-breaking space)",
+                options: [
+                    "&nbsp; (non-breaking space)",
+                    "<space>",
+                    "&probel;",
+                    "&amp;"
+                ],
+                explain: "Brauzerlar koddagi ketma-ket qo'yilgan probellarni bitta deb hisoblaydi. Qo'shimcha bo'shliqlar qo'shish uchun '&nbsp;' kodidan foydalaniladi.",
+                cat: "html"
+            },
+            {
+                id: 69,
+                q: "HTMLda yozilgan kodlarni brauzer standartidek ko'rsatuvchi va o'zgartirmaydigan teg qaysi?",
+                answer: "<pre> (preformatted text)",
+                options: [
+                    "<pre> (preformatted text)",
+                    "<code>",
+                    "<samp>",
+                    "<html>"
+                ],
+                explain: "<pre> tegi ichida yozilgan barcha bo'shliqlar, Enter va ko'rinishlar qanday yozilgan bo'lsa, xuddi shunday brauzer ekraniga chiqariladi.",
+                cat: "html"
+            },
+            {
+                id: 70,
+                q: "SbookBuilder dasturi bosh oynasida 'HTML ma'lumotlar joylashgan papka' qanday ko'rsatiladi?",
+                answer: "Source Directory (Source folder) tanlash tugmasi orqali",
+                options: [
+                    "Source Directory (Source folder) tanlash tugmasi orqali",
+                    "HTML File open darchasidan",
+                    "Project Settings paroli bilan",
+                    "Output Exe file nomi yordamida"
+                ],
+                explain: "SbookBuilder loyiha papkasini tanlash uchun 'Source Directory' bo'limi orqali barcha HTML fayllar joylashgan jildni ko'rsatadi.",
+                cat: "html"
+            },
+            {
+                id: 71,
+                q: "PDV darslik loyihasini Internet tarmog'iga joylashtirishdan avval qanday me'yoriy talabga rioya qilish shart?",
+                answer: "Darslik materiallarining mualliflik huquqi, litsenziyalanishi va xavfsizligini ta'minlash",
+                options: [
+                    "Darslik materiallarining mualliflik huquqi, litsenziyalanishi va xavfsizligini ta'minlash",
+                    "Faqat ingliz tili darsliklariga ruxsat olish",
+                    "Dasturning faqat pulli litsenziya bilan tarqatilishi",
+                    "Darslikni faqat ZIP arxiv qilib yuklab qo'yish"
+                ],
+                explain: "Darslikni ommaviy foydalanishga chiqarishdan avval mualliflik huquqini (patents) ro'yxatdan o'tkazish hamda viruslardan tozaligi tekshirilishi lozim.",
+                cat: "didactic"
+            },
+            {
+                id: 72,
+                q: "SbookBuilder-da elektron darslikning 'Bosh sahifasi' qaysi qismda ko'rsatiladi?",
+                answer: "Start Page (yoki Home page HTML fayli)",
+                options: [
+                    "Start Page (yoki Home page HTML fayli)",
+                    "Source Folder",
+                    "Icon File path",
+                    "Password lock settings"
+                ],
+                explain: "Darslik ochilishi bilan birinchi ko'rinadigan bosh sahifani belgilash uchun 'Start Page' bandiga 'index.html' kabi bosh fayl yo'li kiritiladi.",
+                cat: "html"
+            },
+            {
+                id: 73,
+                q: "Camtasia Studio dasturida video yozish vaqtida qaysi rejim (funksiya) umuman mavjud emas?",
+                answer: "3D Virtual Lab (3D virtual laboratoriya tajribasini dasturlash)",
+                options: [
+                    "3D Virtual Lab (3D virtual laboratoriya tajribasini dasturlash)",
+                    "Audio recording (ovoz yozish)",
+                    "Webcam overlay (veb-kameradan o'qituvchini yozish)",
+                    "Screen capture (ekrandagi harakatlarni yozib olish)"
+                ],
+                explain: "Camtasia asosan ekrandan darslarni yozib oluvchi (Screencast) dasturdir. U 3D laboratoriyalar yaratish qobiliyatiga ega emas.",
+                cat: "html"
+            },
+            {
+                id: 74,
+                q: "PDV metodologiyasida o'qitishning 'Ko'rgazmalilik' didaktik tamoyili nimani anglatadi?",
+                answer: "Mavzularni tushunishni osonlashtirish uchun rasm, video, animatsiya va diagrammalardan keng foydalanish",
+                options: [
+                    "Mavzularni tushunishni osonlashtirish uchun rasm, video, animatsiya va diagrammalardan keng foydalanish",
+                    "Faqat rang-barang va chiroyli tugmalarni darslikka joylash",
+                    "O'quvchini darslikni faqat ekran orqali ko'rib o'qishga majburlash",
+                    "O'qituvchining darsda faqat proektor orqali ma'ruza o'qishi"
+                ],
+                explain: "Inson dunyoni asosan ko'rish (vizual) sezgisi orqali qabul qiladi. Ko'rgazmali darslar uzoq vaqt xotirada saqlanadi.",
+                cat: "didactic"
+            },
+            {
+                id: 75,
+                q: "Moodle LMS tizimining ta'lim oluvchilar o'rtasida erkin guruh ishlari, muhokama va fikr almashinuvini ta'minlovchi moduli qaysi?",
+                answer: "Forumlar (Forums)",
+                options: ["Forumlar (Forums)", "Ma'ruzalar (Lectures)", "Kitoblar (Books)", "Topshiriqlar (Assignments)"],
+                explain: "Forumlar — talabalarning o'rganilayotgan fan bo'yicha mustaqil savollar berishi va mavzuni guruh bo'lib muhokama qilishiga sharoit yaratadi.",
+                cat: "moodle"
+            },
+            {
+                id: 76,
+                q: "Macromedia Flash va FutureSplash Animator loyihalari nechanchi yilda birlashgan?",
+                answer: "1996-yilda",
+                options: ["1996-yilda", "2005-yilda", "2010-yilda", "1990-yilda"],
+                explain: "1996-yilda Macromedia kompaniyasi FutureSplash loyihasini sotib oldi va u 'Macromedia Flash 1.0' nomi bilan mashhurlikka erishdi.",
+                cat: "multimedia"
+            },
+            {
+                id: 77,
+                q: "Flash animatsiyalarining dasturiy ishlashi va interaktivligini ta'minlovchi til qaysi?",
+                answer: "ActionScript dasturlash tili",
+                options: [
+                    "ActionScript dasturlash tili",
+                    "JavaScript veb tili",
+                    "C++ dasturlash tili",
+                    "SQL ma'lumotlar bazasi tili"
+                ],
+                explain: "ActionScript — Flash (.swf) ilovalariga tugmalar mantiqini va o'yin qoidalarini yozish uchun maxsus yaratilgan tildir.",
+                cat: "multimedia"
+            },
+            {
+                id: 78,
+                q: "Macromedia va Adobe kompaniyalari birlashishi hamda Macromedia Studio 8 taqdimoti qachon o'tkazilgan?",
+                answer: "2005-yilda",
+                options: ["2005-yilda", "1998-yilda", "2012-yilda", "2015-yilda"],
+                explain: "2005-yil oxirida Adobe tizimlari Macromedia kompaniyasini to'liq sotib oldi va uning darslik yaratish loyihalarini o'zlashtirdi.",
+                cat: "multimedia"
+            },
+            {
+                id: 79,
+                q: "Flash (.swf) fayllarining asosiy kengaytmasi nima?",
+                answer: ".swf (Small Web Format / Shockwave Flash)",
+                options: [".swf (Small Web Format / Shockwave Flash)", ".flv", ".exe", ".html"],
+                explain: ".swf format — brauzerlarda va veb darsliklarda silliq animatsiyalarni ko'rsatish uchun foydalaniladigan ixcham multimedia faylidir.",
+                cat: "multimedia"
+            },
+            {
+                id: 80,
+                q: "Informatika xonasida kompyuter oldida ishlashda 6-11 sinf o'quvchilari uchun bir kunlik maksimal ishlash vaqti qancha tavsiya etiladi?",
+                answer: "30-40 daqiqa",
+                options: ["30-40 daqiqa", "2 soat", "15 daqiqa", "Cheklanmagan vaqt"],
+                explain: "O'quvchining jismoniy charchab qolmasligi va ko'z nurini asrash maqsadida bir kunlik kompyuter darsi ko'pi bilan 30-40 daqiqa bo'lishi ergonomik jihatdan tavsiya etiladi.",
+                cat: "didactic"
+            },
+            {
+                id: 81,
+                q: "Camtasia Studio dasturida video yozishni to'xtatish (Stop) tugmasi qaysi?",
+                answer: "F10",
+                options: ["F10", "F9", "Esc", "Space"],
+                explain: "Camtasia Recorder bilan yozib olingan darslikni yakunlash va saqlash uchun F10 tugmasi bosiladi.",
+                cat: "html"
+            },
+            {
+                id: 82,
+                q: "Moodle tizimida qaysi bo'lim yordamida savolga 'ha' yoki 'yo'q' ko'rinishidagi test tuzish mumkin?",
+                answer: "True/False (To'g'ri/Xato) bo'limi",
+                options: [
+                    "True/False (To'g'ri/Xato) bo'limi",
+                    "Multiple Choice (Ko'p tanlovli)",
+                    "Essay (Insho)",
+                    "Short Answer (Qisqa javob)"
+                ],
+                explain: "True/False savol turida faqat ikkita variantdan birini (to'g'ri yoki noto'g'ri) tanlash talab etiladi.",
+                cat: "moodle"
+            },
+            {
+                id: 83,
+                q: "HTML hujjatida paragraf (abzas) yaratish tegi qaysi?",
+                answer: "<p> (Paragraph)",
+                options: ["<p> (Paragraph)", "<br>", "<div>", "<span>"],
+                explain: "HTMLda abzas yoki yangi paragraf yaratish va matnlar orasini mantiqiy ochish uchun <p> tegi qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 84,
+                q: "Vebga yo'naltirilgan ta'limni (Virtual ta'lim muhitini) boshqarish tizimi qanday ataladi?",
+                answer: "LMS (Learning Management System)",
+                options: ["LMS (Learning Management System)", "Operating System (OS)", "Video Editor", "Graphics Editor"],
+                explain: "LMS tizimlari masofaviy ta'lim darslarini, talabalar davomati va o'zlashtirish tahlilini veb orqali boshqaradi.",
+                cat: "moodle"
+            },
+            {
+                id: 85,
+                q: "Ovoz bilan ishlovchi professional multimedia dasturiy vositasini aniqlang.",
+                answer: "Adobe Audition (yoki Audacity)",
+                options: ["Adobe Audition (yoki Audacity)", "Crocodile Physics", "SbookBuilder", "MS PowerPoint"],
+                explain: "Audition darsliklar va videoroliklardagi audio treklarni professional darajada tahrirlash imkonini beradi.",
+                cat: "multimedia"
+            },
+            {
+                id: 86,
+                q: "SbookBuilder dasturida tayyorlanayotgan elektron darslikni boshqalardan himoyalash va ruxsatsiz o'zgartirishlarni cheklash qanday bajariladi?",
+                answer: "Project Settings bo'limida parollash (Password protection) o'rnatish orqali",
+                options: [
+                    "Project Settings bo'limida parollash (Password protection) o'rnatish orqali",
+                    "Fayl kengaytmasini .docx formatga o'zgartirish orqali",
+                    "Darslikni faqat rasm formatida saqlash orqali",
+                    "Darslikning faqat bitta sahifasini ruxsat etilgan qilish orqali"
+                ],
+                explain: "SbookBuilder-da mualliflik huquqini himoyalash uchun loyihaga ochish paroli yoki tahrirlash taqiqi o'rnatilishi mumkin.",
+                cat: "html"
+            },
+            {
+                id: 87,
+                q: "Moodle-da savolga qisqa matn kiritish shaklidagi test turi qanday ataladi?",
+                answer: "Short Answer (Qisqa javob)",
+                options: [
+                    "Short Answer (Qisqa javob)",
+                    "Multiple Choice (Ko'p tanlovli)",
+                    "Essay (Insho)",
+                    "Matching (Moslashtirish)"
+                ],
+                explain: "Short Answer savol turida talaba bir yoki bir nechta so'zli aniq javobni klaviaturadan qo'lda kiritishi lozim.",
+                cat: "moodle"
+            },
+            {
+                id: 88,
+                q: "Moodle platformasida savolga batafsil, tahliliy va erkin fikrlarni matn ko'rinishida yozish testi qanday nomlanadi?",
+                answer: "Insho (Essay)",
+                options: ["Insho (Essay)", "Short Answer", "Matching", "Numerical"],
+                explain: "Essay savol turi o'qituvchi tomonidan qo'lda tekshiriladi va talaba mavzuni keng tushuntirib matn kiritadi.",
+                cat: "moodle"
+            },
+            {
+                id: 89,
+                q: "Camtasia Studio-da dars yozishni boshlash oynasidagi 'Record' tugmasi bosilganda birinchi nima sodir bo'ladi?",
+                answer: "Recorder oynasi yashirinib, ekranda yozuv panelining kichik boshqaruv darchasi paydo bo'ladi",
+                options: [
+                    "Recorder oynasi yashirinib, ekranda yozuv panelining kichik boshqaruv darchasi paydo bo'ladi",
+                    "Kompyuter operatsion tizimi butunlay o'chib ketadi",
+                    "Video avtomatik tarzda internetga yuklanadi",
+                    "Yozilgan video fayllar o'chib ketadi"
+                ],
+                explain: "Yozish bosilganda ekranda dars yozilishini nazorat qiluvchi va vaqt datchigiga ega kichik panel ishga tushadi.",
+                cat: "html"
+            },
+            {
+                id: 90,
+                q: "Moodle-da test savoliga javob sifatida faqat ma'lum bir son yoki raqam kiritish testi nima deb ataladi?",
+                answer: "Numerical (Raqamli savol)",
+                options: ["Numerical (Raqamli savol)", "Essay", "Short Answer", "True/False"],
+                explain: "Numerical savol turida matematik yoki fizik masalalarning aniq raqamli natijasi kiritilishi talab qilinadi.",
+                cat: "moodle"
+            },
+            {
+                id: 91,
+                q: "PDV metodologiyasida o'qitishning 'Faollashtirish' didaktik tamoyili nimani nazarda tutadi?",
+                answer: "O'quvchini dars davomida passiv tinglovchilikdan faol, mustaqil va ijodiy ishlovchiga aylantirish",
+                options: [
+                    "O'quvchini dars davomida passiv tinglovchilikdan faol, mustaqil va ijodiy ishlovchiga aylantirish",
+                    "Kompyuter monitorlarining yorqinligini maksimal darajaga oshirish",
+                    "Dars jadvalida eng ko'p amaliy mashg'ulotlar darslarini ko'paytirish",
+                    "O'quvchiga faqat tezkor javob beriladigan testlarni topshirtirish"
+                ],
+                explain: "Faollashtirish darsda talabalarning qiziqishini uyg'otib, ularni savol-javoblar va muammoli topshiriqlar orqali dars jarayoniga jalb qilishni anglatadi.",
+                cat: "didactic"
+            },
+            {
+                id: 92,
+                q: "Camtasia Studio dasturida yaratiladigan loyihalar standart qanday kengaytma ostida saqlanadi?",
+                answer: ".tscproj (Camtasia Project file)",
+                options: [".tscproj (Camtasia Project file)", ".mp4", ".avi", ".docx"],
+                explain: ".tscproj fayli — video va audiolarni tahrirlash darchasi loyihasi bo'lib, yakuniy tayyor darslik emas, balki ishchi loyihadir.",
+                cat: "html"
+            },
+            {
+                id: 93,
+                q: "Elektron darslik yaratuvchi 'SbookBuilder' dasturida darslikka chiroyli piktogramma va belgi (Icon) o'rnatish qaysi bo'lim orqali bajariladi?",
+                answer: "Icon File path (.ico file)",
+                options: ["Icon File path (.ico file)", "Start Page HTML", "Source Folder", "Output Directory"],
+                explain: "Darslikning (.exe) belgisi (Ikonkasi) bo'lishi uchun maxsus .ico formatidagi rasm fayli yo'li ko'rsatiladi.",
+                cat: "html"
+            },
+            {
+                id: 94,
+                q: "Moodle tizimida talabalar darslarni qanchalik o'zlashtirayotganligini tekshirib boruvchi maxsus rejim qanday ataladi?",
+                answer: "Talabalar faolligini kuzatish (Student tracking / Activity completion)",
+                options: [
+                    "Talabalar faolligini kuzatish (Student tracking / Activity completion)",
+                    "Forumlar va chatlar",
+                    "SCORM standart kutubxonasi",
+                    "Ma'lumotlar ombori sozlamalari"
+                ],
+                explain: "Student tracking — o'qituvchiga har bir talaba qaysi darslarni o'qiganini, testlarni necha marta topshirganini monitoring qilish imkonini beradi.",
+                cat: "moodle"
+            },
+            {
+                id: 95,
+                q: "Html2chm dasturi yordamida yaratilgan darslikning (.chm) asil afzalligi nimadan iborat?",
+                answer: "Barcha HTML sahifalarning bitta fayl ichiga qisilib yuklanishi va qulay qidiruv paneliga egaligi",
+                options: [
+                    "Barcha HTML sahifalarning bitta fayl ichiga qisilib yuklanishi va qulay qidiruv paneliga egaligi",
+                    "Faqat tarmoq drayverlari yordamidagina internet orqali ochilishi",
+                    "Faqat pulli litsenziya orqali foydalanish mumkinligi",
+                    "Xotira hajmini dars davomida ko'paytirib borishi"
+                ],
+                explain: ".chm darsliklari juda ixchamligi, koddagi ma'lumotlarni qidirish paneli (Search Index) mavjudligi sababli o'quvchiga juda qulaydir.",
+                cat: "html"
+            },
+            {
+                id: 96,
+                q: "Camtasia Studio-da yozib olingan videolarning harakat burchaklarini o'zgartirish va yaqinlashtirish (Zoom and Pan) nimaga xizmat qiladi?",
+                answer: "Video darslikdagi mayda yozuvlar yoki kodlarni o'quvchiga yaqinlashtirib ko'rsatishga",
+                options: [
+                    "Video darslikdagi mayda yozuvlar yoki kodlarni o'quvchiga yaqinlashtirib ko'rsatishga",
+                    "Ovoz sifatini yaxshilash va shovqinlarni yo'qotishga",
+                    "Video loyihaning umumiy hajmini diskda kichraytirishga",
+                    "Matnlarni boshqa tillarga avtomatik tarjima qilishga"
+                ],
+                explain: "Zoom va Pan effektlari darslik namoyishida ekranning ma'lum muhim darchalariga fokus (diqqatni) qaratish uchun qo'llaniladi.",
+                cat: "html"
+            },
+            {
+                id: 97,
+                q: "Moodle-da test sinovlari xavfsizligini ta'minlash uchun qanday cheklovlar qo'yiladi?",
+                answer: "Urinishlar sonini cheklash, vaqt limiti o'rnatish va savollarni tasodifiy aralashtirish",
+                options: [
+                    "Urinishlar sonini cheklash, vaqt limiti o'rnatish va savollarni tasodifiy aralashtirish",
+                    "Faqat bitta talabaning darsda ishtirok etishini ta'minlash",
+                    "Darslarni faqat PDF shaklida o'qishga majburlash",
+                    "Tizimga faqat dushanba kunlari kirishni sozlash"
+                ],
+                explain: "Xavfsizlik choralari orqali talabaning testni ko'chirib olish yoki aldab topshirish imkoniyatlari kamaytiriladi.",
+                cat: "moodle"
+            },
+            {
+                id: 98,
+                q: "HTML kodlaridagi <title> tegi qaysi bosh yorliq ichida yozilishi kerak?",
+                answer: "<head> va </head> teglari ichida",
+                options: [
+                    "<head> va </head> teglari ichida",
+                    "<body> va </body> teglari ichida",
+                    "<table> yorlig'ida",
+                    "<html> tegi tashqarisida"
+                ],
+                explain: "<title> tegi sahifaning bosh (meta) ma'lumotlari qatoriga kirganligi bois har doim <head> konteyneri ichida yoziladi.",
+                cat: "html"
+            },
+            {
+                id: 99,
+                q: "Camtasia-da loyihani tayyor MP4 video faylga o'tkazish (Share / Render) buyrug'i qanday nomlanadi?",
+                answer: "Produce and Share (yoki Local File)",
+                options: [
+                    "Produce and Share (yoki Local File)",
+                    "Import Media",
+                    "Library details",
+                    "Record screen"
+                ],
+                explain: "'Produce and Share' buyrug'i orqali Camtasia loyihasi (.tscproj) tayyor MP4 video darslik holiga keltiriladi (rendering).",
+                cat: "html"
+            },
+            {
+                id: 100,
+                q: "Multimedia fani taraqqiyotida 'World Wide Web' (WWW) tizimi qachon va kim tomonidan yaratilgan?",
+                answer: "1989-1991 yillarda Tim Berners-Lee tomonidan",
+                options: [
+                    "1989-1991 yillarda Tim Berners-Lee tomonidan",
+                    "1995-yilda Bill Gates tomonidan",
+                    "1980-yilda Steve Jobs tomonidan",
+                    "2002-yilda Martin Dougiamas tomonidan"
+                ],
+                explain: "Tim Berners-Lee CERN laboratoriyasida ishlayotgan paytda gipermatnli hujjatlar tarmog'i bo'lgan WWW tizimini kashf etgan.",
+                cat: "html"
+            }
+        ];
+
+        // Global Application States
+        let shuffledQuestions = [];
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let quizMode = 'study'; // 'study' or 'exam'
+        let examTimerInterval = null;
+        let examSecondsLeft = 3600; // 60 minutes
+        let examAnswers = {}; // { qId: selectedOption }
+        let studyResults = {}; // { qId: { correct: boolean, selectedOption: string } }
+        let bookmarkedQuestionIds = [];
+
+        // Safe LocalStorage Retrieval to prevent crashes in sandboxed iframes
+        try {
+            bookmarkedQuestionIds = JSON.parse(localStorage.getItem('bookmarked_pdv_questions') || '[]');
+        } catch (e) {
+            bookmarkedQuestionIds = [];
+        }
+
+        // Shuffling array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Initialize Options to be random per question (Option Scrambling)
+        function initializeQuestions() {
+            shuffledQuestions = rawQuestionsData.map(q => {
+                const shuffledOpts = shuffleArray([...q.options]);
+                return {
+                    ...q,
+                    options: shuffledOpts
+                };
+            });
+            writeTerminalLog("Sinf kutubxonasi xotiraga muvaffaqiyatli yuklandi. 100 ta savol tahriri faol.");
+        }
+
+        function loadStateFromLocalStorage() {
+            try {
+                const savedStudyResults = localStorage.getItem('pdv_study_results');
+                if (savedStudyResults) {
+                    studyResults = JSON.parse(savedStudyResults);
+                }
+            } catch (e) {
+                studyResults = {};
+            }
+        }
+
+        function saveStateToLocalStorage() {
+            try {
+                localStorage.setItem('pdv_study_results', JSON.stringify(studyResults));
+                localStorage.setItem('bookmarked_pdv_questions', JSON.stringify(bookmarkedQuestionIds));
+            } catch (e) {
+                // Ignore silently if storage is blocked
+            }
+        }
+
+        // Shuffle current set
+        function shuffleCurrentQuestions() {
+            shuffledQuestions = shuffleArray(shuffledQuestions);
+            shuffledQuestions.forEach(q => {
+                q.options = shuffleArray([...q.options]);
+            });
+            currentIndex = 0;
+            writeTerminalLog("Tizim savollari va variantlari to'liq aralashtirildi.");
+            filterQuestions();
+        }
+
+        // Mode Switching
+        function changeQuizMode(mode) {
+            quizMode = mode;
+            const studyBtn = document.getElementById('modeStudyBtn');
+            const examBtn = document.getElementById('modeExamBtn');
+            const timerContainer = document.getElementById('examTimerContainer');
+            const examSubmitBtn = document.getElementById('examSubmitBtn');
+
+            if (mode === 'study') {
+                studyBtn.className = "flex-1 py-2 text-xs font-black rounded-xl transition-all duration-300 bg-white dark:bg-slate-800 text-slate-800 dark:text-white shadow-[0_2px_8px_rgba(0,0,0,0.05)]";
+                examBtn.className = "flex-1 py-2 text-xs font-bold rounded-xl transition-all duration-300 text-slate-500 dark:text-slate-400";
+                timerContainer.classList.add('hidden');
+                examSubmitBtn.classList.add('hidden');
+                clearInterval(examTimerInterval);
+                writeTerminalLog("O'rganish rejimi faollashtirildi. Metodik maslahatlar ochiq.");
+            } else {
+                examBtn.className = "flex-1 py-2 text-xs font-black rounded-xl transition-all duration-300 bg-white dark:bg-slate-800 text-slate-800 dark:text-white shadow-[0_2px_8px_rgba(0,0,0,0.05)]";
+                studyBtn.className = "flex-1 py-2 text-xs font-bold rounded-xl transition-all duration-300 text-slate-500 dark:text-slate-400";
+                timerContainer.classList.remove('hidden');
+                examSubmitBtn.classList.remove('hidden');
+                writeTerminalLog("Imtihon rejimi ishga tushirildi. 60 daqiqalik taymer faol.");
+                startExamTimer();
+            }
+            renderQuiz();
+            renderQuestionMap();
+        }
+
+        function startExamTimer() {
+            clearInterval(examTimerInterval);
+            examSecondsLeft = 3600; // Reset
+            updateTimerDisplay();
+            examTimerInterval = setInterval(() => {
+                examSecondsLeft--;
+                updateTimerDisplay();
+                if (examSecondsLeft <= 0) {
+                    clearInterval(examTimerInterval);
+                    finishExam(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(examSecondsLeft / 60);
+            const seconds = examSecondsLeft % 60;
+            document.getElementById('examTimerText').innerText = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Search & Filtering
+        function filterQuestions() {
+            const filterVal = document.getElementById('categoryFilter').value;
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+
+            activeQuestions = shuffledQuestions.filter(q => {
+                const matchesSearch = q.q.toLowerCase().includes(searchVal) || q.answer.toLowerCase().includes(searchVal);
+                
+                if (filterVal === 'all') {
+                    return matchesSearch;
+                } else if (filterVal === 'bookmarked') {
+                    return bookmarkedQuestionIds.includes(q.id) && matchesSearch;
+                } else {
+                    return q.cat === filterVal && matchesSearch;
+                }
+            });
+
+            document.getElementById('filteredCountBadge').innerText = `${activeQuestions.length} / ${rawQuestionsData.length}`;
+            currentIndex = 0;
+            renderQuiz();
+            renderQuestionMap();
+            updateStats();
+        }
+
+        // Render Test Details
+        function renderQuiz() {
+            const container = document.getElementById('optionsListContainer');
+            const explanationCard = document.getElementById('explanationCard');
+            
+            if (activeQuestions.length === 0) {
+                document.getElementById('questionTextDisplay').innerText = "Belgilangan filtrlar bo'yicha savol topilmadi. Filtrlarni tozalab ko'ring.";
+                document.getElementById('questionIndexBadge').innerText = "SAVOL 0";
+                document.getElementById('questionSourceBadge').innerText = "";
+                container.innerHTML = `
+                    <div class="p-6 text-center text-slate-400 dark:text-slate-500 font-bold border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-white/10">
+                        Natija topilmadi.
+                    </div>`;
+                explanationCard.style.display = 'none';
+                return;
+            }
+
+            const current = activeQuestions[currentIndex];
+            
+            // Set Badge Texts
+            document.getElementById('questionIndexBadge').innerText = `SAVOL ${current.id} (${currentIndex + 1} / ${activeQuestions.length})`;
+            
+            let catName = "Fanning maqsadi";
+            if (current.cat === 'multimedia') catName = "Multimedia & darsliklar";
+            if (current.cat === 'didactic') catName = "Didaktik talablar";
+            if (current.cat === 'html') catName = "HTML & Camtasia";
+            if (current.cat === 'moodle') catName = "LMS & Moodle";
+            document.getElementById('questionSourceBadge').innerText = catName;
+
+            document.getElementById('questionTextDisplay').innerText = current.q;
+
+            // Bookmark status
+            const bookmarkBtn = document.getElementById('bookmarkBtn');
+            if (bookmarkedQuestionIds.includes(current.id)) {
+                bookmarkBtn.className = "w-9 h-9 flex items-center justify-center rounded-xl hover:bg-white/50 dark:hover:bg-slate-800/40 text-amber-500 transition-all active:scale-90";
+            } else {
+                bookmarkBtn.className = "w-9 h-9 flex items-center justify-center rounded-xl hover:bg-white/50 dark:hover:bg-slate-800/40 text-slate-400 dark:text-slate-500 transition-all active:scale-90";
+            }
+
+            container.innerHTML = "";
+            explanationCard.style.display = 'none';
+
+            const studyAns = studyResults[current.id];
+            const examAns = examAnswers[current.id];
+
+            // Shuffled options renders
+            current.options.forEach((opt, idx) => {
+                let charLabel = 'A';
+                if (idx === 1) charLabel = 'B';
+                if (idx === 2) charLabel = 'D';
+                if (idx === 3) charLabel = 'E';
+                
+                const button = document.createElement('button');
+                button.className = "w-full p-4 rounded-2xl text-left border text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-3 active:scale-[0.99] glass-card hover:border-slate-400 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200";
+                
+                button.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-slate-200/50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center font-extrabold shrink-0 shadow-sm text-xs border border-white/20">
+                            ${charLabel}
+                        </span>
+                        <span class="leading-snug font-semibold">${opt}</span>
+                    </div>
+                `;
+
+                if (quizMode === 'study') {
+                    if (studyAns) {
+                        button.disabled = true;
+                        if (opt === current.answer) {
+                            button.className = "w-full p-4 rounded-2xl text-left border text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-3 active:scale-[0.99] border-emerald-500 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300";
+                            button.innerHTML += `<span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] shadow"><i class="fa-solid fa-check"></i></span>`;
+                        } else if (opt === studyAns.selectedOption) {
+                            button.className = "w-full p-4 rounded-2xl text-left border text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-3 active:scale-[0.99] border-rose-500 bg-rose-500/10 text-rose-800 dark:text-rose-300";
+                            button.innerHTML += `<span class="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-[10px] shadow"><i class="fa-solid fa-xmark"></i></span>`;
+                        } else {
+                            button.className = "w-full p-4 rounded-2xl text-left border text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-3 active:scale-[0.99] border-slate-200/20 dark:border-slate-800/20 opacity-50";
+                        }
+                    } else {
+                        button.onclick = () => selectStudyOption(current.id, opt);
+                    }
+                } else {
+                    // Exam view styles
+                    if (examAns === opt) {
+                        button.className = "w-full p-4 rounded-2xl text-left border text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-3 active:scale-[0.99] border-amber-500 bg-amber-500/10 text-amber-800 dark:text-amber-300 shadow-sm";
+                        button.innerHTML += `<span class="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] shadow"><i class="fa-solid fa-check-double"></i></span>`;
+                    }
+                    button.onclick = () => selectExamOption(current.id, opt);
+                }
+
+                container.appendChild(button);
+            });
+
+            if (quizMode === 'study' && studyAns) {
+                explanationCard.style.display = 'flex';
+                document.getElementById('explanationTextDisplay').innerText = current.explain;
+            }
+        }
+
+        // Render Map
+        function renderQuestionMap() {
+            const container = document.getElementById('questionsMapContainer');
+            container.innerHTML = "";
+
+            activeQuestions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "h-9 rounded-xl font-black text-xs transition-all flex items-center justify-center active:scale-90 shadow-sm";
+                btn.innerText = q.id;
+
+                const isCurrent = idx === currentIndex;
+                const studyAns = studyResults[q.id];
+                const examAns = examAnswers[q.id];
+
+                if (isCurrent) {
+                    btn.classList.add('ring-2', 'ring-indigo-400', 'scale-105', 'z-10');
+                }
+
+                if (quizMode === 'study') {
+                    if (studyAns) {
+                        if (studyAns.correct) {
+                            btn.classList.add('bg-emerald-500', 'text-white', 'hover:bg-emerald-600');
+                        } else {
+                            btn.classList.add('bg-rose-500', 'text-white', 'hover:bg-rose-600');
+                        }
+                    } else {
+                        btn.classList.add('bg-white/45', 'dark:bg-slate-800/30', 'text-slate-700', 'dark:text-slate-300', 'hover:bg-white/70', 'dark:hover:bg-slate-700/60');
+                    }
+                } else {
+                    if (examAns) {
+                        btn.classList.add('bg-amber-500', 'text-white', 'hover:bg-amber-600');
+                    } else {
+                        btn.classList.add('bg-white/45', 'dark:bg-slate-800/30', 'text-slate-700', 'dark:text-slate-300', 'hover:bg-white/70', 'dark:hover:bg-slate-700/60');
+                    }
+                }
+
+                btn.onclick = () => {
+                    currentIndex = idx;
+                    renderQuiz();
+                    renderQuestionMap();
+                }
+
+                container.appendChild(btn);
+            });
+        }
+
+        // Selection Action Handler
+        function selectStudyOption(qId, selectedOpt) {
+            const q = rawQuestionsData.find(item => item.id === qId);
+            const isCorrect = q.answer === selectedOpt;
+            studyResults[qId] = {
+                correct: isCorrect,
+                selectedOption: selectedOpt
+            };
+
+            playQuizSound(isCorrect ? 'correct' : 'wrong');
+            triggerAIReaction(isCorrect);
+            writeTerminalLog(`Savol #${qId}: Javob berildi. Natija: ${isCorrect ? 'TO\'G\'RI' : 'XATO'}`);
+            saveStateToLocalStorage();
+            updateStats();
+            renderQuiz();
+            renderQuestionMap();
+        }
+
+        // Exam Mode Option Selector
+        function selectExamOption(qId, selectedOpt) {
+            examAnswers[qId] = selectedOpt;
+            writeTerminalLog(`Imtihon - Savol #${qId}: Javob belgilandi -> ${selectedOpt.substring(0, 20)}...`);
+            updateStats();
+            renderQuiz();
+            renderQuestionMap();
+        }
+
+        // Metrics calculations
+        function updateStats() {
+            let correct = 0;
+            let wrong = 0;
+            let totalAnswered = 0;
+
+            if (quizMode === 'study') {
+                rawQuestionsData.forEach(q => {
+                    if (studyResults[q.id]) {
+                        totalAnswered++;
+                        if (studyResults[q.id].correct) correct++;
+                        else wrong++;
+                    }
+                });
+            } else {
+                rawQuestionsData.forEach(q => {
+                    if (examAnswers[q.id]) {
+                        totalAnswered++;
+                        if (examAnswers[q.id] === q.answer) correct++;
+                        else wrong++;
+                    }
+                });
+            }
+
+            document.getElementById('correctCountText').innerText = correct;
+            document.getElementById('wrongCountText').innerText = wrong;
+            document.getElementById('answeredRatioText').innerText = `Yechildi: ${totalAnswered} / ${rawQuestionsData.length}`;
+            
+            const percent = totalAnswered > 0 ? Math.round((totalAnswered / rawQuestionsData.length) * 100) : 0;
+            document.getElementById('progressBarPercentage').innerText = `${percent}%`;
+            document.getElementById('progressBarFill').style.width = `${percent}%`;
+
+            document.getElementById('bookmarkCountText').innerText = bookmarkedQuestionIds.length;
+        }
+
+        // Prev & Next navigation
+        function navigateToQuestion(direction) {
+            if (activeQuestions.length === 0) return;
+            currentIndex += direction;
+            if (currentIndex < 0) currentIndex = activeQuestions.length - 1;
+            if (currentIndex >= activeQuestions.length) currentIndex = 0;
+            renderQuiz();
+            renderQuestionMap();
+        }
+
+        // Toggle bookmarks (Yulduzcha)
+        function toggleBookmarkActiveQuestion() {
+            if (activeQuestions.length === 0) return;
+            const current = activeQuestions[currentIndex];
+            const idxInBookmarks = bookmarkedQuestionIds.indexOf(current.id);
+
+            if (idxInBookmarks > -1) {
+                bookmarkedQuestionIds.splice(idxInBookmarks, 1);
+                writeTerminalLog(`Savol #${current.id} saralanganlardan olib tashlandi.`);
+            } else {
+                bookmarkedQuestionIds.push(current.id);
+                writeTerminalLog(`Savol #${current.id} saralanganlarga (★) qo'shildi.`);
+            }
+
+            saveStateToLocalStorage();
+            renderQuiz();
+            updateStats();
+        }
+
+        // Clears current state (Tozalash)
+        function resetQuizState() {
+            const confirmReset = confirm("Barcha belgilangan test natijalarini tozalab yuborishni xohlaysizmi?");
+            if (confirmReset) {
+                studyResults = {};
+                examAnswers = {};
+                try {
+                    localStorage.removeItem('pdv_study_results');
+                } catch (e) {}
+                writeTerminalLog("Tizim natijalari tozalab yuborildi.");
+                updateStats();
+                renderQuiz();
+                renderQuestionMap();
+            }
+        }
+
+        // Finish exam prompt inside modal dialog
+        function finishExamPrompt() {
+            const answeredCount = Object.keys(examAnswers).length;
+            const confirmed = confirm(`Jami ${rawQuestionsData.length} ta savoldan ${answeredCount} tasiga javob berdingiz. Imtihonni topshirishni tasdiqlaysizmi?`);
+            if (confirmed) {
+                finishExam();
+            }
+        }
+
+        function finishExam() {
+            clearInterval(examTimerInterval);
+            
+            let correct = 0;
+            let wrong = 0;
+            rawQuestionsData.forEach(q => {
+                const ans = examAnswers[q.id];
+                if (ans) {
+                    if (ans === q.answer) correct++;
+                    else wrong++;
+                }
+            });
+
+            const total = rawQuestionsData.length;
+            const percent = Math.round((correct / total) * 100);
+
+            // Populate Modal values
+            document.getElementById('modalTotalAnswered').innerText = Object.keys(examAnswers).length;
+            document.getElementById('modalCorrect').innerText = correct;
+            document.getElementById('modalIncorrect').innerText = wrong;
+            document.getElementById('modalPercentText').innerText = `To'g'ri ko'rsatkich: ${percent}%`;
+            document.getElementById('modalPercentBar').style.width = `${percent}%`;
+
+            let gradingText = "";
+            if (percent >= 86) {
+                gradingText = "A'LO! Pedagogik dasturiy vositalar va raqamli didaktika fanidan testni juda yuqori natija bilan topshirdingiz. Elektron darsliklar va LMS platformalarini boshqarish ko'nikmalaringiz mukammal shakllangan!";
+            } else if (percent >= 71) {
+                gradingText = "YAXSHI. Savollarning katta qismiga mantiqiy to'g'ri javob berdingiz. Camtasia Studio, HTML va didaktik me'yorlarni yaxshi bilasiz.";
+            } else if (percent >= 55) {
+                gradingText = "QONIQLARLI. O'tish chegarasidan o'tdingiz, lekin Moodle va elektron darslik yaratish standartlarini yanada chuqurroq o'rganishingiz zarur.";
+            } else {
+                gradingText = "QONIQARSIZ. Afsuski, yetarli natija qayd etilmadi. O'rganish rejimiga qaytib, tushuntirishlar va yechimlar ustida qaytadan mukammal ishlang.";
+            }
+            document.getElementById('modalGradeText').innerText = gradingText;
+
+            // Show results modal
+            document.getElementById('examResultModal').classList.remove('hidden');
+            writeTerminalLog(`Imtihon yakunlandi. To'g'ri: ${correct}, Noto'g'ri: ${wrong}. Ko'rsatkich: ${percent}%`);
+        }
+
+        function reviewExamAnswers() {
+            rawQuestionsData.forEach(q => {
+                const ans = examAnswers[q.id];
+                if (ans) {
+                    studyResults[q.id] = {
+                        correct: ans === q.answer,
+                        selectedOption: ans
+                    };
+                }
+            });
+            saveStateToLocalStorage();
+            document.getElementById('examResultModal').classList.add('hidden');
+            changeQuizMode('study');
+        }
+
+        function closeModalAndReset() {
+            document.getElementById('examResultModal').classList.add('hidden');
+            studyResults = {};
+            examAnswers = {};
+            try {
+                localStorage.removeItem('pdv_study_results');
+            } catch (e) {}
+            changeQuizMode('study');
+        }
+
+        // Theme management - Default to light mode as requested
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                try {
+                    localStorage.setItem('theme', 'light');
+                } catch (e) {}
+                writeTerminalLog("Tizim 'Kunduzgi (Yorug')' rejimga o'tkazildi.");
+            } else {
+                html.classList.add('dark');
+                try {
+                    localStorage.setItem('theme', 'dark');
+                } catch (e) {}
+                writeTerminalLog("Tizim 'Tungi (Qorong'u)' rejimga o'tkazildi.");
+            }
+            updateThemeToggleButton();
+        }
+
+        function updateThemeToggleButton() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.classList.contains('dark')) {
+                icon.className = "fa-solid fa-sun text-amber-400";
+            } else {
+                icon.className = "fa-solid fa-moon text-slate-700";
+            }
+        }
+
+        // Web Audio API Synthesizer (Tovush effektlari)
+        let audioCtx = null;
+        function playQuizSound(type) {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (!audioCtx) return;
+
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.16); // G5
+                    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.35);
+                } else if (type === 'wrong') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(196.00, audioCtx.currentTime); // G3
+                    osc.frequency.setValueAtTime(146.83, audioCtx.currentTime + 0.12); // D3
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 0.45);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.45);
+                }
+            } catch (err) {
+                // Ignore silently
+            }
+        }
+
+        // Diagnostic Terminal console logger
+        function writeTerminalLog(message) {
+            const terminal = document.getElementById('diagnosticTerminal');
+            if (!terminal) return;
+            const time = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.innerHTML = `<span class="text-indigo-400">[${time}]</span> ${message}`;
+            terminal.appendChild(logEntry);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // Animated Robot Avatar reactions
+        function triggerAIReaction(isCorrect) {
+            const mouth = document.getElementById('botMouth');
+            const eyeL = document.getElementById('botEyeL');
+            const eyeR = document.getElementById('botEyeR');
+            const light = document.getElementById('botAntennaLight');
+            const speech = document.getElementById('aiTutorSpeech');
+
+            if (isCorrect) {
+                // Smile and blink green
+                mouth.setAttribute('d', 'M 35 32 Q 50 45 65 32');
+                eyeL.setAttribute('fill', '#10b981');
+                eyeR.setAttribute('fill', '#10b981');
+                light.setAttribute('fill', '#10b981');
+                speech.innerText = "Ofarin! Juda to'g'ri didaktik javob. Pedagogik loyihalashda davom etamiz!";
+            } else {
+                // Sad and blink red
+                mouth.setAttribute('d', 'M 35 38 Q 50 25 65 38');
+                eyeL.setAttribute('fill', '#ef4444');
+                eyeR.setAttribute('fill', '#ef4444');
+                light.setAttribute('fill', '#ef4444');
+                speech.innerText = "Afsus, bu safar xatoga yo'l qo'ydingiz. Metodik izohni o'qib, qoidani takrorlang.";
+            }
+
+            // Return to neutral after 3 seconds
+            setTimeout(() => {
+                mouth.setAttribute('d', 'M 40 38 Q 50 38 60 38');
+                eyeL.setAttribute('fill', '#a5f3fc');
+                eyeR.setAttribute('fill', '#a5f3fc');
+                light.setAttribute('fill', '#f43f5e');
+            }, 3000);
+        }
+
+        // Raqamli oq doska (Whiteboard) logic
+        let canvas = null;
+        let ctx = null;
+        let isDrawing = false;
+        let drawColor = '#6366f1';
+        let brushSize = 3;
+
+        function initScratchpad() {
+            canvas = document.getElementById('scratchpadCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // Set scale size
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            // Desktop events
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            // Mobile events
+            canvas.addEventListener('touchstart', startDrawingMobile, { passive: false });
+            canvas.addEventListener('touchmove', drawMobile, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing);
+
+            document.getElementById('brushSizeSlider').addEventListener('input', function(e) {
+                brushSize = e.target.value;
+            });
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.parentNode.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            clearScratchpadSilently();
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            document.getElementById('scratchpadHint').classList.add('hidden');
+            ctx.beginPath();
+            ctx.moveTo(e.offsetX, e.offsetY);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            ctx.lineWidth = brushSize;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = drawColor;
+            ctx.lineTo(e.offsetX, e.offsetY);
+            ctx.stroke();
+        }
+
+        function startDrawingMobile(e) {
+            e.preventDefault();
+            isDrawing = true;
+            document.getElementById('scratchpadHint').classList.add('hidden');
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            ctx.beginPath();
+            ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+        }
+
+        function drawMobile(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            ctx.lineWidth = brushSize;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = drawColor;
+            ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.closePath();
+        }
+
+        function clearScratchpad() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            document.getElementById('scratchpadHint').classList.remove('hidden');
+            writeTerminalLog("Raqamli oq doska tozalandi.");
+        }
+
+        function clearScratchpadSilently() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function setScratchpadColor(color) {
+            const isDark = document.documentElement.classList.contains('dark');
+            if (color === 'eraser') {
+                drawColor = isDark ? '#090d16' : '#ffffff';
+                document.getElementById('eraseColorBtn').classList.add('bg-indigo-200');
+                writeTerminalLog("O'chirgich rejimi faol.");
+            } else {
+                drawColor = color;
+                document.getElementById('eraseColorBtn').classList.remove('bg-indigo-200');
+                writeTerminalLog(`Qalam rangi o'zgartirildi: ${color}`);
+            }
+        }
+
+        // Initial setup - default to light mode on boot as requested
+        try {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        } catch (e) {
+            document.documentElement.classList.remove('dark');
+        }
+
+        window.onload = function() {
+            updateThemeToggleButton();
+            loadStateFromLocalStorage();
+            initializeQuestions();
+            filterQuestions(); 
+            initScratchpad();
+        }
+    </script>
+</body>
+</html>
